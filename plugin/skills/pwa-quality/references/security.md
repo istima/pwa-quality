@@ -16,6 +16,22 @@ Record the build, origin, OS, browser, launch mode, date and reviewer. For each 
 8. **`push`** — Check opt-in, denial and revocation. Protect [subscription endpoints and changes](https://developer.mozilla.org/en-US/docs/Web/API/Push_API). Show a generic lock-screen preview, verified access on tap, subscription detachment on sign-out and zero delivery to a subsequent owner in the test harness.
 9. **`rollback`** — Rehearse update, interruption and rollback with two windows and pending work. Record the active version after each restart, surviving data and unaffected neighboring caches. For workers, serve a compatible recovery build at the [original script URL](https://web.dev/articles/service-worker-lifecycle). Verify activation on existing installs. Preserve unsynced work and remove only affected app-owned cache entries.
 
+## Record the update and rollback
+
+Use [the update exercise](updates.md) and fill in `checks.rollback.update` in the [sample](../assets/review.json). Use different immutable IDs for `from` and `to`. The latter must match the reviewed build. Keep the parent observation, owner, source and evidence reference. A launch from the original icon requires a device test or an operator record (`source` of `test` or `operator`). Source inspection alone cannot establish it. Record the specific evidence for each result in the referenced report.
+
+| Field | Evidence required for a pass |
+|---|---|
+| `sameIcon` | The existing icon launched the candidate on the named device without reinstalling or clearing data |
+| `saved` | Stable IDs and meaningful content match, including after reopening |
+| `pending` | Unsent work retained its content and owner until confirmed |
+| `draft` | A second window discovered the update without losing the editor's input |
+| `offline` | The expected offline version reopened and completed its promised task |
+| `interruption` | The previous version remained usable after an interrupted download |
+| `rollback` | After returning to a compatible release, edits made on the candidate were still usable |
+
+Use `pass`, `fail` or `not_run`. If a feature is absent, only `saved`, `pending`, `draft` and `offline` may use `na`. Document each absence under its own key in `update.exemptions`, for example `{"pending":"The release inventory lists no queued writes."}`. A device you could not access remains `not_run`. A failed subcheck stops this build even if the parent claims success. A missing subcheck keeps the review on hold, including for older records. The CLI reports the missing and failed fields under the rollback row.
+
 ## Decide
 
 Stop rollout on leaked data, untrusted control, unauthorized actions, duplicate effects or loss of work. Name the owner, containment step and retest. Hold the decision if required evidence is missing or stale. Only mark transfer, sync or push inapplicable when the feature is absent and the build inventory explains why. A blocked permission, unavailable device or unrun scenario remains unverified. An automated evidence check cannot certify security or authorize a release.

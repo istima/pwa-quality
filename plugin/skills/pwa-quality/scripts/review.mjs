@@ -3,6 +3,8 @@ import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
 const controls = ['origin','worker','cache','identity','transfer','sync','navigation','push','rollback'];
+const updateFields = ['sameIcon','saved','pending','draft','offline','interruption','rollback'];
+const optionalFeatures = ['saved','pending','draft','offline'];
 function requireText(value, field) {
   if (typeof value !== 'string' || !value.trim()) throw new Error('Missing ' + field);
   return value;
@@ -25,12 +27,49 @@ export function checkDate(value, field = 'checkedOn') {
   return value;
 }
 
+function checkUpdate(update, build) {
+  if (!update || typeof update !== 'object' || Array.isArray(update)) throw new Error('Expected rollback.update object');
+  for (const key of Object.keys(update)) {
+    if (!['from','to','exemptions',...updateFields].includes(key)) throw new Error('Unexpected rollback.update.' + key);
+  }
+  const {from, to, exemptions = {}} = update;
+  for (const [key,id] of Object.entries({from,to})) {
+    if (id === undefined) continue;
+    if (requireDetail(id,'rollback.update.' + key) !== id || (key === 'to' ? id !== build : id === build)) {
+      throw new Error('Invalid build for rollback.update.' + key);
+    }
+  }
+  if (!exemptions || typeof exemptions !== 'object' || Array.isArray(exemptions)) {
+    throw new Error('Expected rollback.update.exemptions object');
+  }
+  for (const key of Object.keys(exemptions)) {
+    if (!optionalFeatures.includes(key) || update[key] !== 'na') throw new Error('Unexpected rollback.update.exemptions.' + key);
+  }
+  for (const key of updateFields) {
+    const value = update[key];
+    if (value === undefined || ['pass','fail','not_run'].includes(value)) continue;
+    if (value !== 'na' || !optionalFeatures.includes(key)) throw new Error('Invalid status for rollback.update.' + key);
+    requireDetail(exemptions[key],'rollback.update.exemptions.' + key);
+  }
+  return update;
+}
+
 function checkRow(row, key, reviewer) {
   const status = row?.status;
   const owner = requireText(row?.owner ?? reviewer, key + '.owner');
   if (!['pass','fail','not_run','na'].includes(status)) throw new Error('Invalid status for ' + key);
+  if (key === 'rollback') {
+    for (const field of Object.keys(row)) {
+      if (!['owner','status','source','evidence','observation','update'].includes(field)) {
+        throw new Error('Unexpected rollback.' + field);
+      }
+    }
+  }
   const observation = requireDetail(row.observation, key + '.observation');
   if (status === 'not_run') return {key, status, owner, observation, source:'none', evidence:null};
+  if (key === 'rollback' && status === 'pass' && row.source === 'inspection' && row.update?.sameIcon === 'pass') {
+    throw new Error('Require a test or operator receipt for the original icon');
+  }
   if (status === 'na') {
     if (!['transfer','sync','push'].includes(key)) throw new Error('Cannot waive ' + key);
     if (row.source !== 'inventory') throw new Error('Require build inventory for ' + key);
@@ -47,7 +86,9 @@ export function review(record, expectedBuild, requirements = {}) {
   const {build, target, checkedOn, reviewer, checks} = record;
   if (!checks || Array.isArray(checks) || typeof checks !== 'object') throw new Error('Expected checks object');
   // Collect failures before inspecting receipts. A malformed record still stops the same build.
-  const failed = controls.filter(key => checks[key]?.status === 'fail');
+  const update = checks.rollback?.update;
+  const updateFailed = updateFields.filter(key => update?.[key] === 'fail');
+  const failed = controls.filter(key => checks[key]?.status === 'fail' || (key === 'rollback' && updateFailed.length));
   const errors = [], missing = [];
   function inspect(check) {
     try { return check(); }
@@ -73,9 +114,18 @@ export function review(record, expectedBuild, requirements = {}) {
   const rows = controls.map(key => {
     const row = Object.hasOwn(checks,key) ? checks[key] : {status:'not_run', observation:'No record supplied'};
     const result = inspect(() => checkRow(row,key,reviewer));
-    if (!result || result.status === 'not_run') missing.push(key);
-    return result ?? {key, status:failed.includes(key) ? 'fail' : 'not_run', owner:row?.owner ?? reviewer,
+    const checked = result ?? {key, status:failed.includes(key) ? 'fail' : 'not_run', owner:row?.owner ?? reviewer,
       observation:row?.observation ?? null, source:row?.source ?? 'none', evidence:null};
+    if (key === 'rollback') {
+      const details = inspect(() => checkUpdate(update === undefined ? {} : update, build));
+      const pending = ['from','to',...updateFields].filter(k =>
+        !updateFailed.includes(k) && (details?.[k] === undefined || details[k] === 'not_run'));
+      checked.update = {...details, missing:pending, failed:updateFailed};
+      if (updateFailed.length) checked.status = 'fail';
+      else if (pending.length && checked.status === 'pass') checked.status = 'not_run';
+    }
+    if (!result || checked.status === 'not_run') missing.push(key);
+    return checked;
   });
   return {
     build, target, checkedOn, reviewer, checks:rows, failed, missing, errors,

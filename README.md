@@ -26,6 +26,7 @@ For Claude Code, clone this repository and run `claude --plugin-dir ./plugin` fr
 | Which features could people lose in the installed version? | [Compare browser, installed web app and native capabilities](plugin/skills/pwa-quality/references/capabilities.md) |
 | Why does Chrome on iPhone show different options? | [Match the instructions to iOS and the browser](plugin/skills/pwa-quality/references/experience.md#iphone-and-ipad-installation) and protect guest work before switching |
 | Will the browser offer installation? | [Audit the manifest and responses](plugin/skills/pwa-quality/references/engineering.md) and [handle a declined prompt](plugin/skills/pwa-quality/references/experience.md) |
+| Will people keep their work after an update? | [Test two releases without reinstalling](plugin/skills/pwa-quality/references/updates.md), interrupt one download and roll back with a pending edit |
 | What survives a restart, separate storage or a lost reply? | [Run a local exercise](plugin/skills/pwa-quality/references/offline.md) |
 | What might happen to discovery and ad revenue? | [Check ASO, SEO and GEO](plugin/skills/pwa-quality/references/discovery.md) and [reconcile the forecast](plugin/skills/pwa-quality/references/economics.md) |
 | Which parts should the framework handle? | [Compare tools](plugin/skills/pwa-quality/references/benchmark.md) |
@@ -41,6 +42,17 @@ python3 -B plugin/skills/pwa-quality/scripts/audit.py https://example.org/ --jso
 
 The scripts use Node.js 20+ and Python 3.9+. The [interactive calculator](plugin/skills/pwa-quality/assets/calculator.html) runs locally and uses Russian labels. The browser exercises additionally require Playwright and Chromium. Use a disposable test site. Browser emulation cannot confirm an OS install or device storage behavior.
 
+## Test an update
+
+Run the [included notebook](plugin/skills/pwa-quality/assets/update-example.mjs) with an existing Playwright Chromium browser. It saves a note, interrupts an update, opens the new build offline, edits the note and checks the edit after rollback.
+
+```js
+import {runExample} from './plugin/skills/pwa-quality/assets/update-example.mjs';
+console.log(await runExample(browser));
+```
+
+Next, [connect your two builds](plugin/skills/pwa-quality/references/updates.md). The test compares contents and pending writes in a single browser profile. Verify launch from the original icon separately on each target device.
+
 ## Review a release
 
 The assessment gives a separate recommendation for each distribution route. A web install creates no store listing. The Android helper compares a saved Digital Asset Links statement with a package ID and public signing certificate fingerprint. Apple makes the final review decision on an iOS submission.
@@ -51,7 +63,7 @@ Try the sample security review from the repository root.
 node plugin/skills/pwa-quality/scripts/review.mjs plugin/skills/pwa-quality/assets/review.json reader-demo-42
 ```
 
-The sample returns `hold` and exits with code 3 because seven checks lack evidence. Replace all sample fields in a private record. A complete record still needs human review. Use `audit.py --strict` to flag a skipped static check in CI. Runtime and security checks stay separate.
+The sample returns `hold` and exits with code 3 because seven checks lack evidence. Replace all sample fields in a private record. Since 2.2, reports without `checks.rollback.update` stay on hold. A failed update check stops the review even if the parent control says it passed. A complete record still needs human review. Use `audit.py --strict` to flag a skipped static check in CI. Runtime and security checks stay separate.
 
 ## Verify a change
 

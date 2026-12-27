@@ -1,6 +1,6 @@
 ---
 name: pwa-quality
-description: "Evaluate whether a product benefits from a PWA, compare PWA capability losses against web and native, assess ASO, SEO, GEO, revenue displacement and retention, implement installation and offline behavior, or audit an existing web app. Use for Google Play TWA, Apple App Store readiness, PWA security reviews, offline recovery, guest data transfer, PWA, установка на главный экран, повторные запуски, service worker and manifest work."
+description: "Evaluate whether a product benefits from a PWA, compare PWA capability losses against web and native, assess ASO, SEO, GEO, revenue displacement and retention, implement installation and offline behavior, or audit an existing web app. Use for Google Play TWA, Apple App Store readiness, PWA security reviews, updates without reinstalling, rollback, offline recovery, guest data transfer, PWA, установка на главный экран, обновление без переустановки и потери данных, service worker and manifest work."
 ---
 
 # PWA Quality
@@ -16,6 +16,10 @@ Always give a [distribution decision](references/stores.md) for browser installa
 Report [ASO, SEO and GEO](references/discovery.md) separately. Capture a public URL and installed return for each live locale. For iOS, [distinguish Chrome from Safari](references/experience.md#iphone-and-ipad-installation), check the OS version and provide a safe handoff before leaving the browser. Verify the real menu separately from the site UI. Check the real icon against the help screen, launch context, exposure of private information and search visibility after deployment. Feed incremental gains, losses and costs into [one reconciled forecast](references/economics.md). Keep unobserved revenue open. Recheck current guidance in primary sources when platform capabilities change.
 
 Use [offline and guest recovery](references/offline.md) whenever user work might cross storage contexts, network failure or a restart. Test one real action and its business effect. A successful HTTP status does not prove that a task works. Keep private content locked until the product can verify the owner.
+
+## Verify an update without reinstalling
+
+For an existing PWA, implementation or release review, run the [update and rollback exercise](references/updates.md) with the project's builds and synthetic data. Start at the previous release and keep one profile and the original launch URL. Check the actual running build, saved content, pending writes, draft, interrupted update, offline reopen and a new edit after rollback. Compare a worker update with a page-only release where applicable. Report the builds, covered steps, failures and gaps. Mark the existing home screen icon unverified until someone launches it on the target device. A demo pass never counts as product evidence. Keep incomplete checks open in `gates.rollback`, `gates.devices` and `checks.rollback.update`. Stop promotion on data loss.
 
 ## Decide what belongs in this product
 

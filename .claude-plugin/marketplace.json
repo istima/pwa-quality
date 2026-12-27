@@ -6,7 +6,7 @@
     {
       "name": "pwa-quality",
       "source": "./plugin",
-      "description": "Assess PWA fit and test installation, offline work and guest transfer."
+      "description": "Assess PWA fit and test installation, updates, offline work, guest transfer and rollback."
     }
   ]
 }

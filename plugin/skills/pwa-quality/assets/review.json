@@ -12,6 +12,20 @@
     "sync": {"status":"not_run","observation":"Check retry after losing a receipt."},
     "navigation": {"status":"not_run","observation":"Trace a shared article and sign-in return."},
     "push": {"status":"na","source":"inventory","evidence":"Synthetic inventory E-2","observation":"No push integration or legacy subscription in this build."},
-    "rollback": {"status":"not_run","observation":"Switch builds with both windows open and an unsent edit."}
+    "rollback": {
+      "status":"not_run",
+      "observation":"Open the original icon after an update without reinstalling. Check saved work, a pending edit and a draft in a second window. Interrupt the upgrade and rehearse rollback.",
+      "update": {
+        "from":"reader-demo-41",
+        "to":"reader-demo-42",
+        "sameIcon":"not_run",
+        "saved":"not_run",
+        "pending":"not_run",
+        "draft":"not_run",
+        "offline":"not_run",
+        "interruption":"not_run",
+        "rollback":"not_run"
+      }
+    }
   }
 }

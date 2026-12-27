@@ -1,7 +1,7 @@
 {
   "name": "pwa-quality",
-  "version": "2.1.1",
-  "description": "Assess PWA fit, compare store options, build install flows and test offline work. Review guest transfer, security evidence, discovery and revenue risk.",
+  "version": "2.2.0",
+  "description": "Assess PWA fit, stores and revenue risk. Test updates without reinstalling, rollback, offline work and guest transfers. Review security and discovery.",
   "author": {
     "name": "Timur Akhmetgareev",
     "url": "https://github.com/istima"

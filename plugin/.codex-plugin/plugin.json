@@ -1,7 +1,7 @@
 {
   "name": "pwa-quality",
-  "version": "2.1.1",
-  "description": "Assess PWA fit, compare store options, build install flows and test offline work. Review guest transfer, security evidence, discovery and revenue risk.",
+  "version": "2.2.0",
+  "description": "Assess PWA fit, stores and revenue risk. Test updates without reinstalling, rollback, offline work and guest transfers. Review security and discovery.",
   "author": {
     "name": "Timur Akhmetgareev",
     "url": "https://github.com/istima"
@@ -13,7 +13,7 @@
   "interface": {
     "displayName": "PWA Quality",
     "shortDescription": "Review PWA release readiness",
-    "longDescription": "Should you keep browser installation, try Google Play or build for the App Store? Compare the audience, costs and policy constraints for each route. Check offline recovery, guest transfers, search visibility and displaced revenue. Review nine security controls and flag missing evidence before release.\n\nThe plugin runs locally. Browser checks need Playwright and a project-specific test site. Verify installation on a target device. Store acceptance and security require separate review.",
+    "longDescription": "Should you keep browser installation, try Google Play or build for the App Store? Compare the audience, costs and policy constraints for each route. Check whether saved work survives an update, offline restart and rollback. Review guest transfers, search visibility and displaced revenue. Review nine security controls and flag missing evidence before release.\n\nThe plugin runs locally. Browser checks need Playwright and a project-specific test site. Verify installation on a target device. Store acceptance and security require separate review.",
     "developerName": "Timur Akhmetgareev",
     "category": "Developer Tools",
     "capabilities": [
@@ -24,7 +24,7 @@
     "supportURL": "https://github.com/istima/pwa-quality/issues",
     "defaultPrompt": [
       "Compare browser install, Google Play, the Apple App Store and Microsoft Store. Explain what would justify each route.",
-      "Test a guest transfer and two offline launches. Review the security evidence and list any unverified controls.",
+      "Test an update without reinstalling. Check saved work, the draft and pending writes after rollback. Flag unverified devices.",
       "Estimate displaced revenue and separate ASO, SEO and AI search visibility. Flag overlapping metrics."
     ],
     "brandColor": "#123E3C",
@@ -37,11 +37,11 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Distinguishes Chrome and Safari on iPhone, including the iOS 16.4 boundary. Checks listing evidence by market and flags future dates or placeholder security records.",
+        "release_notes": "Test two releases in one browser profile. Check saved records, drafts and pending writes after interruption, offline restart and rollback. Reviews now flag missing evidence for launch from the original icon.",
         "translations": {
           "ru": {
             "subtitle": "Установка PWA и выпуск",
-            "description": "Помогает решить, стоит ли размещать приложение в Google Play, App Store или Microsoft Store. Проверяет, что сохранится без интернета и при переносе данных гостя. Учитывает поиск, ответы ИИ и риск потери доходов. Перед выпуском показывает, какие проверки безопасности остались без подтверждения."
+            "description": "Помогает оценить пользу установки, выход в магазины и риски для дохода. Проверяет, сохраняются ли записи при обновлении, работе без сети, откате и переносе данных гостя. Показывает, что осталось проверить на устройстве и каких подтверждений безопасности не хватает."
           }
         }
       }

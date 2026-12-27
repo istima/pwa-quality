@@ -24,7 +24,7 @@ Each gate has a reason and status pass, fail, unknown, or na where inapplicable.
 | privacy | Sensitive cache, shared device, lock screen, revoke consent, removal, telemetry and backups |
 | freshness | Prices, balances, edits, stock, version skew and failed connectivity |
 | commerce | Orders, subscriptions, checkout return, ads, attribution, net contribution after refunds |
-| rollback | Off switch for promotion, old window and draft survive update and rollback |
+| rollback | Off switch for promotion, [original icon, drafts, saved records and queued writes survive upgrade and rollback](updates.md) |
 | devices | Actual add, reopen, task, update and uninstall on primary devices |
 
 A failure blocks expansion. Unknown state needs inspection. Weak or unknown demand defers promotion. Improve existing installations in place. An uncertain benefit, incomplete safety evidence or downside exposure keeps a new flow in an isolated prototype. A controlled trial is the highest recommendation. No score grants permission to ship. A prior policy can rule out an implementation even when all checks pass.

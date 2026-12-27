@@ -26,7 +26,7 @@
     },
     "rollback": {
       "status": "unknown",
-      "reason": "Test two releases."
+      "reason": "Verify the existing icon, saved content, draft and pending work after update, interruption and rollback."
     },
     "devices": {
       "status": "unknown",

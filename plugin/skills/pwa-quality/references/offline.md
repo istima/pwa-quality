@@ -23,6 +23,8 @@ Choose one task with an observable result. Write down the owner, stable record I
 
 ## Run the contracts
 
+For changes between versions, [run the update exercise](updates.md) on the same profile before testing a separate installation or export.
+
 [The helpers](../scripts/journey.mjs) accept an existing Playwright Chromium browser and application callbacks. Use a local HTTP fixture with synthetic data and no external connections. The route filter alone cannot isolate every worker request. Run the [worked exercise](https://github.com/istima/pwa-quality/blob/v2.0.0/tests/journey-browser.mjs) from the repository with Playwright installed and one browser owned by your test process.
 
 ```js

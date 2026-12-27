@@ -67,10 +67,16 @@ test('A partial security review is held even if the static checks passed',()=>{
   assert.equal(review(s,s.build).decision,'stop');
   assert.deepEqual(review(s,s.build).failed,['cache']);
 });
-test('No release by omission, inapplicable core control, missing receipt or mismatched build',()=>{
+const updateFields=['sameIcon','saved','pending','draft','offline','interruption','rollback'];
+function completeReview() {
   const s=sample('review');
   for(const row of Object.values(s.checks)) Object.assign(row,
     {status:'pass',source:'test',evidence:'local report 1',observation:'Synthetic control compared'});
+  for(const field of updateFields) s.checks.rollback.update[field]='pass';
+  return s;
+}
+test('No release by omission, inapplicable core control, missing receipt or mismatched build',()=>{
+  const s=completeReview();
   assert.equal(review(s,s.build).decision,'evidence-complete');
   assert.throws(()=>review(s,'different'),/build/);
   assert.throws(()=>review(s),/build/);
@@ -82,6 +88,91 @@ test('No release by omission, inapplicable core control, missing receipt or mism
   s.checks.push.source='inventory';
   assert.equal(review(s,s.build).decision,'evidence-complete');
   s.checks.typo={};assert.throws(()=>review(s,s.build),/typo/);
+});
+
+test('Source inspection alone cannot establish launch from the original icon',()=>{
+  const s=completeReview();
+  s.checks.rollback.source='inspection';
+  assert.throws(()=>review(s,s.build),/original icon/);
+  s.checks.rollback.source='operator';
+  assert.equal(review(s,s.build).decision,'evidence-complete');
+});
+
+test('A legacy pass or incomplete update holds the rollback check and lists every gap',()=>{
+  const s=completeReview();
+  delete s.checks.rollback.update;
+  const legacy=review(s,s.build);
+  assert.equal(legacy.decision,'hold');
+  assert.deepEqual(legacy.missing,['rollback']);
+  assert.equal(legacy.checks.at(-1).status,'not_run');
+  assert.deepEqual(legacy.checks.at(-1).update.missing,['from','to',...updateFields]);
+  for(const key of ['from','to',...updateFields]) {
+    const record=completeReview();
+    delete record.checks.rollback.update[key];
+    const result=review(record,record.build);
+    assert.equal(result.decision,'hold');
+    assert.deepEqual(result.checks.at(-1).update.missing,[key]);
+  }
+  const fresh=sample('review');
+  assert.deepEqual(review(fresh,fresh.build).checks.at(-1).update.missing,updateFields);
+});
+test('Update failures override a claimed pass, an unchecked parent and other malformed fields',()=>{
+  for(const key of updateFields) {
+    const s=completeReview();
+    s.checks.rollback.update[key]='fail';
+    const result=review(s,s.build);
+    assert.equal(result.decision,'stop');
+    assert.deepEqual(result.failed,['rollback']);
+    assert.equal(result.checks.at(-1).status,'fail');
+    assert.deepEqual(result.checks.at(-1).update.failed,[key]);
+  }
+  const s=sample('review');
+  Object.assign(s.checks.rollback.update,{saved:'fail',draft:'fail',to:'wrong-target'});
+  s.checks.cache.observation='ok';
+  const result=review(s,s.build);
+  assert.equal(result.decision,'stop');
+  assert.deepEqual(result.checks.at(-1).update.failed,['saved','draft']);
+  assert.ok(!result.checks.at(-1).update.missing.includes('saved'));
+  assert.ok(result.errors.some(message=>message.includes('update.to')));
+});
+test('Update evidence requires two distinct builds, exact target and recognized fields',()=>{
+  for(const patch of [{from:'reader-demo-42'},{from:' reader-demo-42 '},{from:' '},{from:42},
+    {to:'reader-demo-43'},{to:' reader-demo-42'},{to:''},{typo:'pass'},{saved:'passed'}]){
+    const s=completeReview();
+    Object.assign(s.checks.rollback.update,patch);
+    assert.throws(()=>review(s,s.build),/update/);
+  }
+  for(const patch of [null,[],false,'pass']) {
+    const s=completeReview();
+    s.checks.rollback.update=patch;
+    assert.throws(()=>review(s,s.build),/update/);
+  }
+  const s=completeReview();
+  s.checks.rollback.updates={sameIcon:'fail'};
+  assert.throws(()=>review(s,s.build),/rollback.updates/);
+});
+test('Only absent features with a documented exemption can be waived on update',()=>{
+  for(const key of updateFields) {
+    const s=completeReview();
+    const u=s.checks.rollback.update;
+    u[key]='na';
+    assert.throws(()=>review(s,s.build),/update/);
+    u.exemptions={[key]:'ok'};
+    assert.throws(()=>review(s,s.build),/update/);
+    u.exemptions[key]='Feature absent in both releases per inventory R-35';
+    if(['sameIcon','interruption','rollback'].includes(key)) {
+      assert.throws(()=>review(s,s.build),/update/);
+    } else {
+      const result=review(s,s.build);
+      assert.equal(result.decision,'evidence-complete');
+      assert.deepEqual(result.checks.at(-1).update.exemptions,u.exemptions);
+    }
+  }
+  for(const exemptions of [{pending:'Stale reason'},{typo:'Old record'},[],null]){
+    const s=completeReview();
+    s.checks.rollback.update.exemptions=exemptions;
+    assert.throws(()=>review(s,s.build),/update/);
+  }
 });
 test('Android association must match the signing certificate, package and relation in one statement',()=>{
   const cert=Array(32).fill('AB').join(':');
