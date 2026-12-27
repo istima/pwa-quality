@@ -21,6 +21,8 @@ For Claude Code, clone this repository and run `claude --plugin-dir ./plugin` fr
 
 | Question | Start here |
 |---|---|
+| Should we publish in an app store? | [Compare browser installation, Google Play, the App Store and Microsoft Store](plugin/skills/pwa-quality/references/stores.md) |
+| What could block a release? | [Review nine PWA security controls](plugin/skills/pwa-quality/references/security.md) and flag missing evidence |
 | Which features could people lose in the installed version? | [Compare browser, installed web app and native capabilities](plugin/skills/pwa-quality/references/capabilities.md) |
 | Will the browser offer installation? | [Audit the manifest and responses](plugin/skills/pwa-quality/references/engineering.md) and [handle a declined prompt](plugin/skills/pwa-quality/references/experience.md) |
 | What survives a restart, separate storage or a lost reply? | [Run a local exercise](plugin/skills/pwa-quality/references/offline.md) |
@@ -37,6 +39,18 @@ python3 -B plugin/skills/pwa-quality/scripts/audit.py https://example.org/ --jso
 ```
 
 The scripts use Node.js 20+ and Python 3.9+. The [interactive calculator](plugin/skills/pwa-quality/assets/calculator.html) runs locally and uses Russian labels. The browser exercises additionally require Playwright and Chromium. Use a disposable test site. Browser emulation cannot confirm an OS install or device storage behavior.
+
+## Review a release
+
+The assessment gives a separate recommendation for each distribution route. A web install creates no store listing. The Android helper compares a saved Digital Asset Links statement with a package ID and public signing certificate fingerprint. Apple makes the final review decision on an iOS submission.
+
+Try the sample security review from the repository root.
+
+```sh
+node plugin/skills/pwa-quality/scripts/review.mjs plugin/skills/pwa-quality/assets/review.json reader-demo-42
+```
+
+The sample returns `hold` and exits with code 3 because seven checks lack evidence. Replace all sample fields in a private record. A complete record still needs human review. Use `audit.py --strict` to flag a skipped static check in CI. Runtime and security checks stay separate.
 
 ## Verify a change
 

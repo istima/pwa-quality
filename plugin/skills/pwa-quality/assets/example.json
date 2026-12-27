@@ -152,5 +152,35 @@
       "status": "pass",
       "reason": "Synthetic public citations retain a stable source."
     }
+  },
+  "distribution": {
+    "browser": {
+      "stage": "candidate",
+      "advice": "pilot",
+      "basis": "estimate",
+      "reason": "A weekly reader might benefit from direct access to saved articles.",
+      "next": "Test a saved item after a second launch on the target device."
+    },
+    "googlePlay": {
+      "stage": "candidate",
+      "advice": "investigate",
+      "basis": "estimate",
+      "reason": "The team has no estimate of additional Android readers or store support costs.",
+      "next": "Check demand first, then verify the TWA with the Play app signing certificate."
+    },
+    "appStore": {
+      "stage": "candidate",
+      "advice": "defer",
+      "basis": "policy-judgment",
+      "reason": "This wrapper only opens the same list. App Review §4.2 poses a risk.",
+      "next": "Test whether a share extension for saving an article solves an unmet need."
+    },
+    "microsoftStore": {
+      "stage": "unknown",
+      "advice": "investigate",
+      "basis": "unknown",
+      "reason": "No Windows usage evidence.",
+      "next": "Check desktop return visits before funding a package."
+    }
   }
 }

@@ -1,5 +1,7 @@
 """Run with python3 -B -m unittest discover -s tests -p test_audit.py."""
+import io
 import json
+import signal
 import struct
 import subprocess
 import sys
@@ -8,10 +10,11 @@ import unittest
 import zlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "plugin/skills/pwa-quality/scripts"
 sys.path.insert(0, str(SCRIPTS))
-from audit import Audit, PASS, WARN, FAIL, SKIP
+from audit import Audit, PASS, WARN, FAIL, SKIP, main
 
 
 def header(side):
@@ -27,6 +30,8 @@ class Fixture(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Location" if status == 302 else "Content-Type", mime)
         self.send_header("Set-Cookie", "sid=never-forward")
+        for name, value in self.server.extra_headers.get(self.path, {}).items():
+            self.send_header(name, value)
         self.end_headers()
         try:
             self.wfile.write(body)
@@ -53,6 +58,7 @@ class AuditTests(unittest.TestCase):
 
     def setUp(self):
         self.server.hits = []
+        self.server.extra_headers = {}
         self.server.routes = {
             "/": (302, "/app/", b""),
             "/app/": (200, "text/html; charset=utf-8", b"""
@@ -84,6 +90,63 @@ class AuditTests(unittest.TestCase):
         self.result = Audit().run(self.url)
         return {c["name"]: c["status"] for c in self.result["checks"]}
 
+    def cli(self, *flags):
+        run = subprocess.run([sys.executable, "-B", str(SCRIPTS / "audit.py"), self.url, "--json", *flags],
+                             capture_output=True, timeout=10)
+        return run.returncode, json.loads(run.stdout)
+
+    def test_final_entry_only_and_no_header_values(self):
+        self.server.extra_headers = {
+            "/": {"Content-Security-Policy": "default-src 'none'"},
+            "/app/": {"Content-Security-Policy-Report-Only": "script-src 'nonce-private'",
+                      "X-Content-Type-Options": "NoSniff", "Strict-Transport-Security": "max-age=0"},
+            "/app/home?lang=en": {"Content-Security-Policy": "default-src 'none'"},
+        }
+        code, report = self.cli("--strict")
+        self.assertEqual(code, 0)
+        self.assertEqual(report["skipped"], [])
+        self.assertFalse(report["incomplete"])
+        self.assertEqual(report["observations"]["entry_headers"], {
+            "csp": "ABSENT", "csp_report_only": "PRESENT", "hsts": "PRESENT", "nosniff": "PRESENT"})
+        for secret in ("nonce-private", "never-forward", "max-age"):
+            self.assertNotIn(secret, json.dumps(report))
+        self.assertEqual(len(self.server.hits), 8)
+
+    def test_strict_only_for_skipped_static_checks(self):
+        self.manifest["start_url"] = "/app/checkout"
+        self.publish()
+        self.assertEqual(self.cli()[0], 0)
+        code, report = self.cli("--strict")
+        self.assertEqual(code, 3)
+        self.assertEqual(report["skipped"], ["launch"])
+        self.assertTrue(report["incomplete"])
+        self.assertNotIn("/app/checkout", [p for p, _ in self.server.hits])
+        self.server.routes["/public/small"] = (404, "text/plain", b"missing")
+        self.assertEqual(self.cli("--strict")[0], 1)
+
+    def test_no_observations_for_skipped_entry(self):
+        self.server.routes["/"] = (302, self.url.replace("127.0.0.1", "localhost") + "/other", b"")
+        code, report = self.cli("--strict")
+        self.assertEqual(code, 3)
+        self.assertEqual(report["skipped"], ["resource"])
+        self.assertEqual(set(report["observations"]["entry_headers"].values()), {SKIP})
+        self.assertEqual(len(self.server.hits), 1)
+
+    @unittest.skipUnless(hasattr(signal, "SIGALRM"), "requires SIGALRM")
+    def test_deadline_outside_run_keeps_report(self):
+        for at_cancel in (False, True):
+            def alarm(seconds):
+                if (seconds == 0) == at_cancel:
+                    handler.call_args.args[1]()
+            with patch("signal.signal") as handler, patch("signal.alarm", alarm), \
+                    patch("sys.argv", ["audit.py", self.url, "--json", "--strict"]), \
+                    patch("sys.stdout", new_callable=io.StringIO) as stdout:
+                self.assertEqual(main(), 3)
+                report = json.loads(stdout.getvalue())
+            self.assertIn("timeout", report["skipped"])
+            self.assertEqual(bool(self.server.hits), at_cancel)
+            self.assertEqual(report["summary"][SKIP], 2)
+
     def test_real_html_relative_paths_headers_and_no_credentials(self):
         statuses = self.scan()
         self.assertEqual({k for k, v in statuses.items() if v != PASS}, {"runtime"})
@@ -111,10 +174,9 @@ class AuditTests(unittest.TestCase):
 
     def test_missing_manifest_cli(self):
         self.server.routes["/"] = (200, "text/html", b"<p>No link")
-        run = subprocess.run([sys.executable, "-B", str(SCRIPTS / "audit.py"), self.url, "--json"],
-                             capture_output=True, timeout=10)
-        self.assertEqual(run.returncode, 1)
-        self.assertEqual(json.loads(run.stdout)["summary"]["FAIL"], 1)
+        code, report = self.cli()
+        self.assertEqual(code, 1)
+        self.assertEqual(report["summary"]["FAIL"], 1)
 
     def test_non_json_and_wrong_mime(self):
         self.server.routes["/public/manifest.json"] = (200, "text/html", b"<p>SPA catch-all")

@@ -1,7 +1,7 @@
 {
   "name": "pwa-quality",
-  "version": "2.0.0",
-  "description": "Evaluate PWA fit, build an install flow, and verify offline work, guest transfers and recovery. Check search visibility, store discovery and revenue risk.",
+  "version": "2.1.0",
+  "description": "Assess PWA fit, compare store options, build install flows and test offline work. Review guest transfer, security evidence, discovery and revenue risk.",
   "author": {
     "name": "Timur Akhmetgareev",
     "url": "https://github.com/istima"
@@ -12,8 +12,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "PWA Quality",
-    "shortDescription": "Test installs and offline work",
-    "longDescription": "Can someone finish a task after closing your app with no connection? PWA Quality helps developers and product teams decide when installation helps, implement it in an existing project and test what survives. Compare the browser, the installed app and native options. Inspect a public manifest, plan guest data transfer and recover from a lost server reply. Review ASO, SEO and AI search visibility separately, then estimate displaced revenue without counting a visit twice.\n\nBrowser checks need a test site and a project-specific Playwright adapter. Confirm platform installation on a device. The plugin includes local scripts and examples. It runs no analytics service.",
+    "shortDescription": "Review PWA release readiness",
+    "longDescription": "Should you keep browser installation, try Google Play or build for the App Store? Compare the audience, costs and policy constraints for each route. Check offline recovery, guest transfers, search visibility and displaced revenue. Review nine security controls and flag missing evidence before release.\n\nThe plugin runs locally. Browser checks need Playwright and a project-specific test site. Verify installation on a target device. Store acceptance and security require separate review.",
     "developerName": "Timur Akhmetgareev",
     "category": "Developer Tools",
     "capabilities": [
@@ -23,9 +23,9 @@
     "websiteURL": "https://github.com/istima/pwa-quality",
     "supportURL": "https://github.com/istima/pwa-quality/issues",
     "defaultPrompt": [
-      "Check whether installation helps a returning guest. Identify features they could lose and propose a recovery path.",
-      "Test an offline action across two restarts, then lose the first sync reply and check for duplicate writes.",
-      "Estimate displaced ad revenue and separate effects on ASO, SEO and AI search. Mark missing inputs."
+      "Compare browser install, Google Play, the Apple App Store and Microsoft Store. Explain what would justify each route.",
+      "Test a guest transfer and two offline launches. Review the security evidence and list any unverified controls.",
+      "Estimate displaced revenue and separate ASO, SEO and AI search visibility. Flag overlapping metrics."
     ],
     "brandColor": "#123E3C",
     "brandColorDark": "#B7EC5A",
@@ -37,11 +37,11 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Adds checks for two offline launches, additive guest transfer and retry after the server loses a reply. Includes a runnable local fixture.",
+        "release_notes": "Adds separate distribution decisions, a local Android association check and a nine-part security review. The static audit can now flag incomplete runs in CI.",
         "translations": {
           "ru": {
-            "subtitle": "Установка и работа без сети",
-            "description": "Помогает решить, стоит ли предлагать установку сайта, и проверить, что сохранится после перезапуска. Разбирает перенос гостевых данных, повторную отправку при обрыве связи, видимость в магазинах, поиске и ответах ИИ, риск для рекламного дохода. Для браузерных проверок нужны тестовый сайт и сценарий Playwright. Системную установку проверяйте на устройстве."
+            "subtitle": "Установка PWA и выпуск",
+            "description": "Помогает решить, стоит ли размещать приложение в Google Play, App Store или Microsoft Store. Проверяет, что сохранится без интернета и при переносе данных гостя. Учитывает поиск, ответы ИИ и риск потери доходов. Перед выпуском показывает, какие проверки безопасности остались без подтверждения."
           }
         }
       }

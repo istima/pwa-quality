@@ -133,6 +133,59 @@ function compare(p,failed,unresolved) {
   return {idea:p.idea, comparisons, discovery};
 }
 
+// Product judgment is separate from a publisher's evidence of distribution.
+function distribution(routes = {}) {
+  const prompts = {
+    browser: 'Verify installation and a useful second launch on a target device.',
+    googlePlay: 'Check Android demand, TWA ownership, app signing, billing and Play testing.',
+    appStore: 'Show an iOS workflow beyond a website wrapper. Assess §4.2 and payments.',
+    microsoftStore: 'Check Windows demand, Partner Center identity and the packaged desktop experience.'
+  };
+  if (!routes || typeof routes !== 'object' || Array.isArray(routes)) throw new Error('Invalid distribution');
+  for (const key of Object.keys(routes)) if (!Object.hasOwn(prompts,key)) throw new Error('Unexpected route ' + key);
+  const result = {};
+  for (const [key,prompt] of Object.entries(prompts)) {
+    if (!Object.hasOwn(routes,key)) {
+      result[key] = {stage:'unknown', advice:'investigate', reason:'No route evidence supplied.',
+        basis:'unknown', next:prompt};
+      continue;
+    }
+    const row = routes[key];
+    const stages = key === 'browser' ? ['unknown','candidate','tested','available']
+      : ['unknown','candidate','tested','submitted','approved','live'];
+    choice(row?.stage,stages,key+'.stage');
+    choice(row.advice,['investigate','pilot','defer','maintain'],key+'.advice');
+    choice(row.basis,['test','operator','policy-judgment','estimate','unknown'],key+'.basis');
+    for (const field of ['reason','next']) nonempty(row[field],key+'.'+field);
+    const {stage,advice,basis,reason,next} = row;
+    const record = {stage,advice,basis,reason,next};
+    if (stage === 'live') {
+      if (basis !== 'operator') throw new Error('Require operator confirmation of listing for ' + key);
+      for (const field of ['productId','publisher','listing']) nonempty(row[field],key+'.'+field);
+      let link;
+      try { link = new URL(row.listing); }
+      catch { throw new Error('Invalid listing URL for ' + key); }
+      const matches = link.protocol === 'https:' && !link.username && !link.password && !link.port &&
+        ({googlePlay: link.hostname === 'play.google.com' && link.pathname === '/store/apps/details' &&
+                      link.searchParams.get('id') === row.productId,
+          appStore: link.hostname === 'apps.apple.com' && link.pathname.split('/').includes('id'+row.productId),
+          microsoftStore: link.hostname === 'apps.microsoft.com' && link.pathname.split('/').includes(row.productId)
+        })[key];
+      if (!matches) throw new Error('Check current public listing and product ID for ' + key);
+      Object.assign(record,{productId:row.productId,publisher:row.publisher,listing:row.listing});
+    }
+    if (['submitted','approved'].includes(stage) && basis !== 'operator') {
+      throw new Error('Require publisher record for '+key);
+    }
+    if (['tested','available'].includes(stage) && !['test','operator'].includes(basis)) {
+      throw new Error('Require build evidence for '+key);
+    }
+    if (advice === 'maintain' && !['live','available'].includes(stage)) throw new Error('Check release for '+key);
+    result[key]=record;
+  }
+  return result;
+}
+
 export function assess(p) {
   for (const key of ['name', 'task', 'evidence', 'alternative', 'success', 'stop', 'next']) nonempty(p[key], key);
   choice(p.state, ['existing','new','unknown'], 'state');
@@ -190,6 +243,8 @@ export function assess(p) {
     decision = 'prototype-only';
   else decision = 'controlled-trial';
   return { name:p.name, decision, failed, unresolved, assessment,
+    distribution:distribution(p.distribution), security:'separate-review-required',
+    measurementNote:'Store downloads, organic clicks and cited answers have different denominators. Google AI and Web reports overlap. Never add them or count one sale twice.',
     measurement: p.tracking === 'opt-in' ? 'consented-or-moderated' : 'moderated-no-tracking',
     ads:p.ads, unit:p.unit ?? null, forecast, commerceForecast, next:p.next, stop:p.stop };
 }

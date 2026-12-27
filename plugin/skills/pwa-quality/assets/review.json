@@ -1,0 +1,17 @@
+{
+  "build": "reader-demo-42",
+  "target": "Fictional reader on https://example.org/ · test browser · installed",
+  "checkedOn": "2026-12-27",
+  "reviewer": "Release engineer",
+  "checks": {
+    "origin": {"status":"not_run","observation":"Compare two manifests and review the effective page policy."},
+    "worker": {"status":"not_run","observation":"Verify the controller and policy on the worker script."},
+    "cache": {"status":"pass","source":"test","evidence":"Synthetic report E-1","observation":"Only the public fallback remained in both test profiles after logout."},
+    "identity": {"status":"not_run","owner":"Account team","observation":"Check access under a second account after expiry."},
+    "transfer": {"status":"not_run","observation":"Review the export fields and retry with the same public list."},
+    "sync": {"status":"not_run","observation":"Check retry after losing a receipt."},
+    "navigation": {"status":"not_run","observation":"Trace a shared article and sign-in return."},
+    "push": {"status":"na","source":"inventory","evidence":"Synthetic inventory E-2","observation":"No push integration or legacy subscription in this build."},
+    "rollback": {"status":"not_run","observation":"Switch builds with both windows open and an unsent edit."}
+  }
+}

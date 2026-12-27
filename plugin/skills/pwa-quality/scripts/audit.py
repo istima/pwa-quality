@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Signed-out PWA portability checks for an operator-approved public entry URL.
 
-python3 audit.py URL [--json]    Exit 0 no FAIL, 1 failed check, 2 usage.
+python3 audit.py URL [--json] [--strict]
+Exit 0 no FAIL, 1 failed check, 2 usage, 3 incomplete static checks in strict mode.
 Python 3.9+. Same-origin GET only, HTTPS or local HTTP. Never expose as a
 server for untrusted URLs. Only public paths: filters are not an auth boundary.
 No cookies, script execution or external resources. A PASS is per check only.
@@ -20,6 +21,10 @@ from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
 
 PASS, WARN, FAIL, SKIP = "PASS", "WARN", "FAIL", "NOT_RUN"
 HTML = ("text/html", "application/xhtml+xml")
+ENTRY_HEADERS = {
+    "csp": "Content-Security-Policy", "csp_report_only": "Content-Security-Policy-Report-Only",
+    "hsts": "Strict-Transport-Security", "nosniff": "X-Content-Type-Options",
+}
 SENSITIVE = re.compile(
     r"/(api|admin|auth|oauth2?|login|logout|sign[-_]?out|checkout|payment|pay|"
     r"reset|verify|activate|callback|invite|delete|unsubscribe|transfer|token)(?:[/;.]|$)", re.I
@@ -32,6 +37,10 @@ class Blocked(Exception):
 
 class Broken(Exception):
     """A server response that violates a required check."""
+
+
+class Deadline(Exception):
+    """Stop the entire audit, including any remaining checks."""
 
 
 def resolve(base, ref):
@@ -58,7 +67,7 @@ class Client:
         self.deadline = time.monotonic() + 45
         self.remaining = 24
 
-    def get(self, url, limit=2_000_000):
+    def get(self, url, limit=2_000_000, *, entry_headers=None):
         for _ in range(5):
             if origin(url) != self.origin:
                 raise Blocked("cross-origin request skipped")
@@ -82,6 +91,11 @@ class Client:
                     if response.status in (301, 302, 303, 307, 308):
                         url = resolve(url.geturl(), response.getheader("Location"))
                         continue
+                    if entry_headers is not None:
+                        for key, name in ENTRY_HEADERS.items():
+                            value = response.getheader(name, "").strip()
+                            present = value.lower() == "nosniff" if key == "nosniff" else bool(value)
+                            entry_headers[key] = "PRESENT" if present else "ABSENT"
                     if response.status != 200:
                         raise Broken("HTTP %d" % response.status)
                     if response.getheader("Content-Encoding", "identity").lower() != "identity":
@@ -140,6 +154,7 @@ class Audit:
     def __init__(self):
         self.checks = []
         self.origin = None
+        self.entry_headers = dict.fromkeys(ENTRY_HEADERS, SKIP)
 
     def add(self, name, status, detail):
         self.checks.append(dict(name=name, status=status, detail=detail))
@@ -239,7 +254,7 @@ class Audit:
                 raise Broken("HTTPS or loopback required")
             self.origin = root.scheme + "://" + root.netloc
             self.client = Client(root)
-            entry, mime, data = self.client.get(root)
+            entry, mime, data = self.client.get(root, entry_headers=self.entry_headers)
             if mime not in HTML or not data.strip():
                 raise Broken("expected nonempty HTML")
             self.add("entry", PASS, "HTTP 200 HTML on HTTPS or loopback")
@@ -261,31 +276,63 @@ class Audit:
             self.add("resource", SKIP if isinstance(exc, Blocked) else FAIL, str(exc))
         except (ValueError, RecursionError, AssertionError):
             self.add("parse", FAIL, "malformed input")
-        self.add("runtime", SKIP, "verify decoded icons, install, worker, offline, identity and updates on target devices")
-        counts = {s: sum(c["status"] == s for c in self.checks) for s in (PASS, WARN, FAIL, SKIP)}
-        return dict(origin=self.origin, checks=self.checks, summary=counts)
+        return self.report()
+
+    def report(self):
+        skipped = [c["name"] for c in self.checks if c["status"] == SKIP]
+        checks = self.checks + [dict(name="runtime", status=SKIP, detail=(
+            "verify decoded icons, install, worker, offline, identity and updates on target devices"))]
+        counts = {s: sum(c["status"] == s for c in checks) for s in (PASS, WARN, FAIL, SKIP)}
+        return dict(origin=self.origin, checks=checks, summary=counts,
+                    incomplete=bool(skipped), skipped=skipped, observations=dict(entry_headers=self.entry_headers),
+                    scope="PASS applies to one static check only. Entry headers record presence only. "
+                          "Security and runtime require separate review.")
+
+
+def timed_run(audit, url):
+    if not hasattr(signal, "SIGALRM"):
+        return audit.run(url)
+
+    def stop(*_):
+        raise Deadline
+
+    previous = signal.signal(signal.SIGALRM, stop)
+    try:
+        try:
+            signal.alarm(50)
+            return audit.run(url)
+        finally:
+            signal.alarm(0)
+    finally:
+        signal.signal(signal.SIGALRM, previous)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--strict", action="store_true",
+                        help="exit 3 for skipped static checks when none failed (runtime is always manual)")
     args = parser.parse_args()
-    if hasattr(signal, "SIGALRM"):
-        def stop(*_):
-            raise Blocked("time limit reached")
-        signal.signal(signal.SIGALRM, stop)
-        signal.alarm(50)
-    result = Audit().run(args.url)
-    if hasattr(signal, "SIGALRM"):
-        signal.alarm(0)
+    audit = Audit()
+    try:
+        result = timed_run(audit, args.url)
+    except Deadline:
+        audit.add("timeout", SKIP, "time limit reached")
+        result = audit.report()
     if args.json:
         print(json.dumps(result))
     else:
+        print(result["scope"])
+        print("Entry headers:", result["observations"]["entry_headers"])
         for row in result["checks"]:
             print("{status:8} {name}: {detail}".format(**row))
         print(result["summary"])
-    return int(result["summary"][FAIL] > 0)
+        if result["incomplete"]:
+            print("Incomplete static checks:", ", ".join(result["skipped"]))
+    if result["summary"][FAIL]:
+        return 1
+    return 3 if args.strict and result["incomplete"] else 0
 
 
 if __name__ == "__main__":
