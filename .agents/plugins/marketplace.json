@@ -1,0 +1,10 @@
+{
+  "name": "istima-pwa",
+  "interface": { "displayName": "PWA Quality" },
+  "plugins": [{
+    "name": "pwa-quality",
+    "source": { "source": "local", "path": "./plugin" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
+    "category": "Developer Tools"
+  }]
+}

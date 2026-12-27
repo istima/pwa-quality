@@ -1,0 +1,54 @@
+# PWA Quality
+
+**Can a guest finish yesterday’s task after opening your app without a connection?**
+
+PWA Quality is a plugin for Codex and Claude Code. It helps you decide whether to offer installation, adapt an existing app and verify the return journey. [Русское руководство](plugin/README.md)
+
+## Install in Codex
+
+```sh
+codex plugin marketplace add istima/pwa-quality
+codex plugin add pwa-quality@istima-pwa
+```
+
+Start a conversation in the project and ask
+
+> Use $pwa-quality to follow a guest from their first save to their first launch from the home screen. Check what happens if the two windows have separate storage. Implement a recovery path locally and test it with synthetic records.
+
+For Claude Code, clone this repository and run `claude --plugin-dir ./plugin` from its root.
+
+## Choose a check
+
+| Question | Start here |
+|---|---|
+| Which features could people lose in the installed version? | [Compare browser, installed web app and native capabilities](plugin/skills/pwa-quality/references/capabilities.md) |
+| Will the browser offer installation? | [Audit the manifest and responses](plugin/skills/pwa-quality/references/engineering.md) and [handle a declined prompt](plugin/skills/pwa-quality/references/experience.md) |
+| What survives a restart, separate storage or a lost reply? | [Run a local exercise](plugin/skills/pwa-quality/references/offline.md) |
+| What might happen to discovery and ad revenue? | [Check ASO, SEO and GEO](plugin/skills/pwa-quality/references/discovery.md) and [reconcile the forecast](plugin/skills/pwa-quality/references/economics.md) |
+| Which parts should the framework handle? | [Compare tools](plugin/skills/pwa-quality/references/benchmark.md) |
+
+## Try the scripts
+
+From the repository root, run the fictional scenario first. Replace the example URL with a public entry you have permission to inspect.
+
+```sh
+node plugin/skills/pwa-quality/scripts/assess.mjs plugin/skills/pwa-quality/assets/example.json
+python3 -B plugin/skills/pwa-quality/scripts/audit.py https://example.org/ --json
+```
+
+The scripts use Node.js 20+ and Python 3.9+. The [interactive calculator](plugin/skills/pwa-quality/assets/calculator.html) runs locally and uses Russian labels. The browser exercises additionally require Playwright and Chromium. Use a disposable test site. Browser emulation cannot confirm an OS install or device storage behavior.
+
+## Verify a change
+
+```sh
+node --test tests/*.test.mjs
+python3 -B -m unittest discover -s tests -p test_audit.py
+```
+
+## Data and support
+
+The plugin has no hosted backend or telemetry. The audit fetches the specified site and its linked resources. Browser tests run site code. Use synthetic records, keep production credentials out of tests and review project changes before deploying. The host assistant’s own data settings still apply.
+
+[Report a reproducible issue](https://github.com/istima/pwa-quality/issues) with browser and OS versions. Remove account details, tokens, personal records and private URLs first.
+
+Copyright © 2026 Timur Akhmetgareev. All rights reserved.

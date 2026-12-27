@@ -1,0 +1,4 @@
+interface:
+  display_name: "PWA Quality"
+  short_description: "Оценка пользы PWA, внедрение и проверка возврата"
+  default_prompt: "Примени $pwa-quality к проекту, сравни с вкладкой и нативным приложением, проверь ASO, SEO, GEO, доходы и возврат с иконки."

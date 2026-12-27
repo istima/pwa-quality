@@ -1,0 +1,46 @@
+# Can the product keep its promise as a PWA?
+
+Run this before choosing a stack and again before expanding an existing installation. Platform notes checked 27 December 2026. Recheck current browser, OS, region, policy and distribution channel. A feature present in the browser can still fail in the product.
+
+## Test an idea before building
+
+1. Write one promise. For example, “On the train I can reopen yesterday's saved lessons, finish one in airplane mode and see the result once when I reconnect.” Define how soon the person returns, the maximum tolerable delay, the acceptable loss and who owns recovery. For drafts, money, identity and private records require zero silent loss.
+2. Build the cheapest comparison. Start in a mobile tab at the same deep link with a bookmark, the same sign-in and the same offline logic. A worker can help both surfaces. Identify the extra reason to install, such as one-tap return in the right context or opted-in reminders unavailable in the target tab. Compare with an existing native app where it performs the same job.
+3. List indispensable steps, optional improvements and prohibitions. Split by actual user groups including guests, accounts, assistive technology, in-app browsers and unsupported devices. Name the smallest prototype that can disprove the promise. Try the riskiest step first on the weakest supported device.
+4. Choose a direction. Keep a link for one-off tasks or equivalent returns. Prototype the PWA for recurring tasks with intact state. If the central promise depends on a native entitlement, test a consented handoff, native companion or native implementation first. A store listing alone cannot resolve a missing device API. Decline a path that would violate product policy.
+
+## Compare outcomes on the same task
+
+Make a copy for each device and audience. Record versions, build, origin, locale, consent, network, test date and evidence. Separate actual native behavior from projected parity. Keep Android Trusted Web Activity (TWA) and each native WebView shell in separate columns if considered. Use **full**, **fallback**, **blocked**, **unknown** or **out of scope** per cell. Only call a fallback usable after completing it and counting extra steps, time, permissions, cost and data exposure.
+
+| User outcome | Required? | Mobile tab | Installed web app | Store package and engine | Native comparator | Proof, recovery and owner |
+|---|---|---|---|---|---|---|
+| First completion from a shared or search link | | | | | | |
+| Return to the same account, guest draft or entitlement | | | | | | |
+| Complete the core job after a cold start offline | | | | | | |
+| Recover from interrupted sync, login or purchase | | | | | | |
+| Use the defining device function with permission denied | | | | | | |
+| Export, leave, revoke access and recover after reinstall | | | | | | |
+
+Unresolved required steps stay unknown. A failed or unsafe required step blocks expansion in the affected group, even if uncommon. A proven alternative can narrow the promise, for example “read saved lessons offline” while grading still requires a connection. Keep the tab usable. Feed each failure into the applicable [decision gate](decision.md) and specify the test that would reopen it.
+
+## Where features diverge
+
+| Boundary | Check in the product | Recovery to test |
+|---|---|---|
+| Launch, navigation and sharing | Open a deep link, relaunch from the icon, follow an external link, return and share the current item. Standalone windows may lack familiar browser controls. [Window behavior](https://web.dev/learn/pwa/windows) · [Web Share](https://developer.mozilla.org/en-US/docs/Web/API/Web_Share_API) | Provide accessible Back, Home and copy/export controls. Share only intended public data. Verify a canceled share preserves work. |
+| State and identity | [WebKit documents cookie copying at creation from iOS 17.2](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/). Other local stores are excluded from that copy. Test cookie and token login, IndexedDB, passkeys, account switches, multiple installs and logout separately. [Storage eviction](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) can also affect the original tab. | Offer a user-controlled backup, approved account sync or recovery code before moving. Verify restored content and ownership. Prevent a blank new profile from overwriting a populated one. Preserve the original path if transfer fails. |
+| Offline writes and long tasks | Disable connectivity after saving, terminate the process, reopen, edit elsewhere, reconnect twice and upgrade mid-job. [Background Sync](https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API) has limited availability. Hidden tabs can [throttle timers](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API). Native scheduling also needs testing. | Show pending, failed and confirmed states. Resume in foreground, reconcile versions and deduplicate mutations on the server. Use a durable job receipt for approved remote work. Otherwise keep the task read-only or online. Never replay an order blindly. |
+| Reminders and attention | [WebKit supports Web Push on iOS and iPadOS from 16.4 for Home Screen web apps](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) after a user gesture. Test permission denied, delayed delivery, revoked access and the lock screen. | Keep due items visible in the product. Use a neutral opt-in reminder where allowed. Avoid promising exact delivery or making safety depend on a notification. |
+| Audio, files and device services | Check real microphone denial, codec support, memory use and local export. Some [speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) uses a remote engine. [HealthKit](https://developer.apple.com/documentation/xcode/configuring-healthkit-access) and [Health Connect](https://developer.android.com/health-and-fitness/health-connect/get-started) require app capabilities or permissions. | Test transcripts, manual entry or explicit file exchange. Document freshness and missing fields. Treat automatic device sync as a separate integration. Never upload private files or voice to compensate without informed consent. |
+| Store and external transactions | A [TWA](https://developer.android.com/develop/ui/views/layout/webapps/trusted-web-activities) relies on browser rendering and verified app–site association. A WebView can introduce a separate session. Check [Google OAuth restrictions](https://developers.google.com/identity/protocols/oauth2/policies), current payment rules and [Apple review §4.2](https://developer.apple.com/app-store/review/guidelines/) for added value. | Verify system-browser authentication, canceled checkout, receipt restoration, regional fees and revocation in the exact package. Keep an ordinary URL available. Test store and server updates in either order. |
+
+If the core job takes minutes, compare with an actual native implementation. [Android Media3 supports background downloads](https://developer.android.com/media/media3/exoplayer/downloading-media) and [Apple describes continued processing for video export](https://developer.apple.com/documentation/backgroundtasks/performing-long-running-tasks-on-ios-and-ipados). Test low power, low storage, screen lock, interruption, cancellation and resume. A task that must finish unseen may change the platform decision. A short download with a clear progress indicator may be enough for a smaller promise.
+
+## Quantify loss without inventing a score
+
+Use one outcome, window and denominator at a time. For each disjoint segment, count opportunities that would switch from the comparison surface. Estimate the completion probability on that baseline and on the proposed path including its fallback. Report **lost completions** as opportunities × max(0, baseline rate − proposed rate). Report gains separately with the rates reversed. Divide total losses by expected baseline completions for a relative loss where the denominator is positive. Compare separately with the tab and with native. Never sum those alternatives. Missing weights or rates call for explicit ranges or “unknown”.
+
+Example for training only. Of 200 comparable returning learners, 90% finish in a tab and 75% in a proposed installed flow with recovery. Expected completions fall from 180 to 150. That puts 30 completions at risk, or 16.7% of the baseline. If each lost completion independently costs 2 currency units of contribution, the downside is 60 units. If all 30 losses came from one failed handoff, count that impact once across all broken steps.
+
+Map only incremental losses into the [base forecast](decision.md). Separate lost ad views, changed yield, net purchase margin, additional support and recovery cost. [Reconcile ASO, SEO and GEO](economics.md) to keep each effect in one place. Moving a return from a search result to an icon may change attribution while preserving the sale. Compare total contribution across surfaces and distinct new customers. Record the expected value of gained functions and the evidence needed to test it. A launch signal alone cannot verify a [useful return](https://web.dev/learn/pwa/detection).

@@ -1,0 +1,156 @@
+{
+  "name": "Reading list (fictional)",
+  "task": "Reopen a saved public article next week",
+  "evidence": "Scenario for training only. No measured effect.",
+  "alternative": "Bookmark the reading list",
+  "state": "new",
+  "returnNeed": "plausible",
+  "tracking": "opt-in",
+  "ads": "publisher",
+  "gates": {
+    "identity": {
+      "status": "unknown",
+      "reason": "Guest list in IndexedDB. Test separate storage."
+    },
+    "privacy": {
+      "status": "unknown",
+      "reason": "Verify consent at first app launch."
+    },
+    "freshness": {
+      "status": "unknown",
+      "reason": "Never replay cached advertising."
+    },
+    "commerce": {
+      "status": "unknown",
+      "reason": "No realized publisher yield yet."
+    },
+    "rollback": {
+      "status": "unknown",
+      "reason": "Test two releases."
+    },
+    "devices": {
+      "status": "unknown",
+      "reason": "Test iOS and Android."
+    }
+  },
+  "unit": "USD / 28 days, synthetic",
+  "scenarios": [
+    {
+      "basis": "Downside",
+      "movedViews": 10000,
+      "extraViews": 500,
+      "eligibleShare": 0.6,
+      "webPageRPM": 5,
+      "appPageRPM": 3,
+      "cost": 8,
+      "otherMarginDelta": 0,
+      "channels": {
+        "aso": {
+          "gained": 0,
+          "lost": 0,
+          "cost": 0
+        },
+        "seo": {
+          "gained": 0,
+          "lost": 8,
+          "cost": 1
+        },
+        "geo": {
+          "gained": 0,
+          "lost": 2,
+          "cost": 0
+        }
+      }
+    },
+    {
+      "basis": "Middle",
+      "movedViews": 10000,
+      "extraViews": 2000,
+      "eligibleShare": 0.8,
+      "webPageRPM": 5,
+      "appPageRPM": 4,
+      "cost": 8,
+      "otherMarginDelta": 0,
+      "channels": {
+        "aso": {
+          "gained": 0,
+          "lost": 0,
+          "cost": 0
+        },
+        "seo": {
+          "gained": 0,
+          "lost": 2,
+          "cost": 1
+        },
+        "geo": {
+          "gained": 3,
+          "lost": 0,
+          "cost": 0
+        }
+      }
+    },
+    {
+      "basis": "Upside",
+      "movedViews": 10000,
+      "extraViews": 4000,
+      "eligibleShare": 0.95,
+      "webPageRPM": 5,
+      "appPageRPM": 5,
+      "cost": 8,
+      "otherMarginDelta": 0,
+      "channels": {
+        "aso": {
+          "gained": 0,
+          "lost": 0,
+          "cost": 0
+        },
+        "seo": {
+          "gained": 4,
+          "lost": 0,
+          "cost": 1
+        },
+        "geo": {
+          "gained": 2,
+          "lost": 0,
+          "cost": 0
+        }
+      }
+    }
+  ],
+  "success": "D7 return to reading per assigned reader, with total 28-day margin protected",
+  "stop": "Stop on lost lists, consent bypass or a breached margin floor",
+  "next": "Test a bookmark against an install entry after a second saved article",
+  "idea": "A weekly reading list is a plausible shortcut. Confirm that the list survives the switch from a tab.",
+  "capabilities": [
+    {
+      "task": "Read the article from a shared link",
+      "critical": true,
+      "tab": "full",
+      "installed": "full",
+      "native": "unknown",
+      "reason": "Synthetic example. Clean public URL opens in both web contexts."
+    },
+    {
+      "task": "Use a widget",
+      "critical": false,
+      "tab": "blocked",
+      "installed": "blocked",
+      "native": "full",
+      "reason": "Synthetic native reader can show saved headlines. Keep a list shortcut."
+    }
+  ],
+  "discovery": {
+    "aso": {
+      "status": "na",
+      "reason": "No store package in this scenario."
+    },
+    "seo": {
+      "status": "pass",
+      "reason": "Synthetic public link unchanged, with a unique canonical."
+    },
+    "geo": {
+      "status": "pass",
+      "reason": "Synthetic public citations retain a stable source."
+    }
+  }
+}

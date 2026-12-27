@@ -1,0 +1,12 @@
+{
+  "name": "pwa-quality",
+  "version": "2.0.0",
+  "description": "Evaluate PWA fit, build an install flow, and verify offline work, guest transfers and recovery. Check search visibility, store discovery and revenue risk.",
+  "author": {
+    "name": "Timur Akhmetgareev",
+    "url": "https://github.com/istima"
+  },
+  "homepage": "https://github.com/istima/pwa-quality",
+  "repository": "https://github.com/istima/pwa-quality",
+  "license": "UNLICENSED"
+}

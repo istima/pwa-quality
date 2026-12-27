@@ -1,0 +1,12 @@
+{
+  "name": "istima-pwa",
+  "owner": {"name": "Timur Akhmetgareev"},
+  "metadata": {"description": "Product decisions and browser verification for progressive web apps."},
+  "plugins": [
+    {
+      "name": "pwa-quality",
+      "source": "./plugin",
+      "description": "Assess PWA fit and test installation, offline work and guest transfer."
+    }
+  ]
+}
