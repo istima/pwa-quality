@@ -1,6 +1,6 @@
 {
   "name": "pwa-quality",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Assess PWA fit, compare store options, build install flows and test offline work. Review guest transfer, security evidence, discovery and revenue risk.",
   "author": {
     "name": "Timur Akhmetgareev",

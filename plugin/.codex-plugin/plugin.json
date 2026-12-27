@@ -1,6 +1,6 @@
 {
   "name": "pwa-quality",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Assess PWA fit, compare store options, build install flows and test offline work. Review guest transfer, security evidence, discovery and revenue risk.",
   "author": {
     "name": "Timur Akhmetgareev",
@@ -37,7 +37,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Adds separate distribution decisions, a local Android association check and a nine-part security review. The static audit can now flag incomplete runs in CI.",
+        "release_notes": "Distinguishes Chrome and Safari on iPhone, including the iOS 16.4 boundary. Checks listing evidence by market and flags future dates or placeholder security records.",
         "translations": {
           "ru": {
             "subtitle": "Установка PWA и выпуск",

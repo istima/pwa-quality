@@ -56,3 +56,26 @@ export function createInstallController(win = window) {
     }
   };
 }
+
+// Content hints only. Run after the controller selects manual help. Host apps
+// can supply their own webview signal. A page cannot inspect the Share menu.
+export function iosInstallHelp({userAgent = '', maxTouchPoints = 0, embedded = false} = {}) {
+  const ua = userAgent;
+  if (!/iPhone|iPad|iPod/i.test(ua) && !(/Macintosh/i.test(ua) && maxTouchPoints > 1)) return null;
+  const version = /\bOS (\d+)[_.](\d+)/i.exec(ua);
+  const major = Number(version?.[1]);
+  const old = major < 16 || (major === 16 && Number(version[2]) < 4);
+  const chrome = /CriOS\//i.test(ua);
+  const other = /FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo|GSA\//i.test(ua);
+  const safari = !chrome && !other && /Version\/\d+.*Safari\//i.test(ua);
+  const inApp = embedded || /Instagram|Telegram|Threads|FBAN|FBAV|Bytedance/i.test(ua)
+    || (!chrome && !other && !safari && /AppleWebKit/i.test(ua));
+  const route = inApp ? 'external-browser' : safari ? 'safari-share' :
+    old ? 'open-safari' : chrome ? 'chrome-share' : 'browser-share';
+  const safariVersion = Number(/Version\/(\d+)/i.exec(ua)?.[1]);
+  return {
+    route,
+    offerSafariLink: route !== 'safari-share',
+    showWebAppSwitchHint: !inApp && (major >= 26 || (safari && safariVersion >= 26))
+  };
+}

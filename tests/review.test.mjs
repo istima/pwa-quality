@@ -8,6 +8,10 @@ import {matchStatement} from '../plugin/skills/pwa-quality/scripts/assetlinks.mj
 function sample(name) {
   return JSON.parse(readFileSync(new URL('../plugin/skills/pwa-quality/assets/'+name+'.json',import.meta.url)));
 }
+const context = {
+  market:'US', locale:'en-US', release:'1.0.4', checkedOn:'2025-01-31', evidence:'Release console #17'
+};
+
 test('A browser install and an absent listing still require separate store decisions',()=>{
   const p=sample('example');
   const report=assess(p);
@@ -36,6 +40,7 @@ test('A policy judgment or a test build cannot establish a live listing',()=>{
   app.basis='operator';
   app.listing='https://apps.apple.com/us/app/demo/id123456';
   app.productId='123456';app.publisher='Example Co';
+  Object.assign(app,context);
   assert.equal(assess(p).distribution.appStore.stage,'live');
   app.listing='https://example.org/';assert.throws(()=>assess(p), /listing/);
   delete p.distribution.appStore;
@@ -100,7 +105,7 @@ test('A live Android or Windows listing needs the right host, product and publis
   ]) {
     const p=sample('example');
     const row=p.distribution[key];
-    Object.assign(row,{stage:'live',advice:'maintain',basis:'operator',publisher:'Example',productId,listing});
+    Object.assign(row,{...context,stage:'live',advice:'maintain',basis:'operator',publisher:'Example',productId,listing});
     assert.equal(assess(p).distribution[key].listing,listing);
     row.productId+='X';
     assert.throws(()=>assess(p),/listing/);
@@ -108,6 +113,76 @@ test('A live Android or Windows listing needs the right host, product and publis
     row.publisher='';
     assert.throws(()=>assess(p),/publisher/);
   }
+});
+
+test('A pilot needs both a known stage and a basis',()=>{
+  for (const field of ['stage','basis']) {
+    const p=sample('example');
+    Object.assign(p.distribution.googlePlay,{advice:'pilot',[field]:'unknown'});
+    assert.throws(()=>assess(p),/pilot/);
+  }
+});
+
+test('Live status is scoped to a dated market, locale, release and evidence reference',()=>{
+  const p=sample('example');
+  const app=p.distribution.appStore;
+  Object.assign(app,context,{stage:'live',basis:'operator',advice:'maintain',publisher:'Reader Co',
+    listing:'https://apps.apple.com/us/app/demo/id123456',productId:'123456'});
+  assert.deepEqual(assess(p).distribution.appStore,app);
+  for(const field of Object.keys(context)) {
+    delete app[field];
+    assert.throws(()=>assess(p),new RegExp(field));
+    app[field]=context[field];
+  }
+  for(const [field,value] of [['checkedOn','2999-01-01'],['checkedOn','2025-02-29'],
+    ['market','GB'],['evidence','OK'],['locale','unknown']]){
+    app[field]=value;
+    assert.throws(()=>assess(p));
+    app[field]=context[field];
+  }
+});
+
+test('A service path segment, stray ID or duplicate ID parameter is not a listing',()=>{
+  for (const [route,productId,listing] of [
+    ['appStore','letters','https://apps.apple.com/us/app/demo/idletters'],
+    ['appStore','123','https://apps.apple.com/us/app/id123/extra'],
+    ['microsoftStore','detail','https://apps.microsoft.com/detail/9OTHERID1234'],
+    ['microsoftStore','9TESTEXAMPLE','https://apps.microsoft.com/search/9TESTEXAMPLE'],
+    ['googlePlay','org.example.demo','https://play.google.com/store/apps/details?id=org.example.demo&id=org.other']
+  ]) {
+    const p=sample('example');
+    Object.assign(p.distribution[route],context,{stage:'live',advice:'maintain',
+      basis:'operator',publisher:'Reader Co',productId,listing});
+    assert.throws(()=>assess(p),/listing/);
+  }
+});
+
+test('No future dates, generic pass statements, wrong targets or expired evidence',()=>{
+  const s=sample('review');
+  s.checkedOn='2999-02-01';
+  assert.throws(()=>review(s,s.build),/checkedOn/);
+  s.checkedOn='2025-01-31';
+  for (const field of ['evidence','observation']) {
+    const prev=s.checks.cache[field];
+    s.checks.cache[field]=' ok. ';
+    assert.throws(()=>review(s,s.build),new RegExp(field));
+    s.checks.cache[field]=prev;
+  }
+  assert.throws(()=>review(s,s.build,{target:'other'}),/target/);
+  assert.throws(()=>review(s,s.build,{since:'2025-02-01'}),/stale/);
+  assert.equal(review(s,s.build,{target:s.target,since:s.checkedOn}).decision,'hold');
+});
+
+test('A reported failure on the expected build wins over missing or invalid receipts',()=>{
+  const s=sample('review');
+  s.checks.cache={status:'fail',source:'test',observation:'Private history visible'};
+  s.checks.rollback={status:'fail'};
+  s.checks.origin={status:'pass',observation:'ok'};
+  const result=review(s,s.build);
+  assert.equal(result.decision,'stop');
+  assert.deepEqual(result.failed,['cache','rollback']);
+  assert.ok(result.errors.some(message=>message.includes('cache.evidence')));
+  assert.throws(()=>review(s,'wrong'),/build/);
 });
 test('Incomplete records identify the missing owner and reject invalid dates',()=>{
   const s=sample('review');

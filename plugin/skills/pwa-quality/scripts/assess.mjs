@@ -1,6 +1,7 @@
 // Inputs are human-reviewed evidence, never guessed from the presence of a manifest.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import {checkDate, requireDetail} from './review.mjs';
 
 function choice(value, options, key) {
   if (!options.includes(value)) throw new Error('Invalid ' + key + ', expected ' + options.join(' | '));
@@ -133,6 +134,26 @@ function compare(p,failed,unresolved) {
   return {idea:p.idea, comparisons, discovery};
 }
 
+// Validate the canonical forms supported by this offline check. Only an operator can verify a listing.
+function matchesListing(key, link, id, market) {
+  if (link.protocol !== 'https:' || link.username || link.password || link.port) return false;
+  const path = link.pathname.replace(/\/$/, '');
+  if (key === 'googlePlay') {
+    const ids = link.searchParams.getAll('id');
+    return link.hostname === 'play.google.com' && path === '/store/apps/details' &&
+      /^[A-Za-z]\w*(\.[A-Za-z]\w*)+$/.test(id) && ids.length === 1 && ids[0] === id &&
+      link.searchParams.getAll('gl').every(country => country.toUpperCase() === market);
+  }
+  if (key === 'appStore') {
+    const parts = path.match(/^\/(?:([A-Za-z]{2})\/)?app\/(?:[^/]+\/)?id([1-9]\d*)$/);
+    return link.hostname === 'apps.apple.com' && parts && parts[2] === id &&
+      (!parts[1] || parts[1].toUpperCase() === market);
+  }
+  return key === 'microsoftStore' && link.hostname === 'apps.microsoft.com' &&
+    /^[a-zA-Z0-9]{12}$/.test(id) && path.toLowerCase() === '/detail/' + id.toLowerCase() &&
+    link.searchParams.getAll('gl').every(country => country.toUpperCase() === market);
+}
+
 // Product judgment is separate from a publisher's evidence of distribution.
 function distribution(routes = {}) {
   const prompts = {
@@ -159,19 +180,27 @@ function distribution(routes = {}) {
     for (const field of ['reason','next']) nonempty(row[field],key+'.'+field);
     const {stage,advice,basis,reason,next} = row;
     const record = {stage,advice,basis,reason,next};
+    if (advice === 'pilot' && (stage === 'unknown' || basis === 'unknown')) {
+      throw new Error('Require known stage and basis before recommending a pilot for ' + key);
+    }
+    if (stage === 'live' && basis !== 'operator') throw new Error('Require operator confirmation of listing for ' + key);
+    for (const field of ['market','locale','release','checkedOn','evidence']) {
+      if (stage !== 'live' && !Object.hasOwn(row,field)) continue;
+      const label = key + '.' + field;
+      if (field === 'market') {
+        nonempty(row.market,label);
+        record.market = row.market.trim().toUpperCase();
+      } else {
+        record[field] = field === 'checkedOn' ? checkDate(row[field],label) : requireDetail(row[field],label);
+      }
+    }
     if (stage === 'live') {
-      if (basis !== 'operator') throw new Error('Require operator confirmation of listing for ' + key);
-      for (const field of ['productId','publisher','listing']) nonempty(row[field],key+'.'+field);
+      for (const field of ['productId','publisher','listing']) requireDetail(row[field],key+'.'+field);
+      if (!/^[A-Z]{2}$/.test(record.market)) throw new Error('Expected two-letter market for ' + key);
       let link;
       try { link = new URL(row.listing); }
       catch { throw new Error('Invalid listing URL for ' + key); }
-      const matches = link.protocol === 'https:' && !link.username && !link.password && !link.port &&
-        ({googlePlay: link.hostname === 'play.google.com' && link.pathname === '/store/apps/details' &&
-                      link.searchParams.get('id') === row.productId,
-          appStore: link.hostname === 'apps.apple.com' && link.pathname.split('/').includes('id'+row.productId),
-          microsoftStore: link.hostname === 'apps.microsoft.com' && link.pathname.split('/').includes(row.productId)
-        })[key];
-      if (!matches) throw new Error('Check current public listing and product ID for ' + key);
+      if (!matchesListing(key,link,row.productId,record.market)) throw new Error('Check current public listing and product ID for ' + key);
       Object.assign(record,{productId:row.productId,publisher:row.publisher,listing:row.listing});
     }
     if (['submitted','approved'].includes(stage) && basis !== 'operator') {

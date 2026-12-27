@@ -24,6 +24,7 @@ For Claude Code, clone this repository and run `claude --plugin-dir ./plugin` fr
 | Should we publish in an app store? | [Compare browser installation, Google Play, the App Store and Microsoft Store](plugin/skills/pwa-quality/references/stores.md) |
 | What could block a release? | [Review nine PWA security controls](plugin/skills/pwa-quality/references/security.md) and flag missing evidence |
 | Which features could people lose in the installed version? | [Compare browser, installed web app and native capabilities](plugin/skills/pwa-quality/references/capabilities.md) |
+| Why does Chrome on iPhone show different options? | [Match the instructions to iOS and the browser](plugin/skills/pwa-quality/references/experience.md#iphone-and-ipad-installation) and protect guest work before switching |
 | Will the browser offer installation? | [Audit the manifest and responses](plugin/skills/pwa-quality/references/engineering.md) and [handle a declined prompt](plugin/skills/pwa-quality/references/experience.md) |
 | What survives a restart, separate storage or a lost reply? | [Run a local exercise](plugin/skills/pwa-quality/references/offline.md) |
 | What might happen to discovery and ad revenue? | [Check ASO, SEO and GEO](plugin/skills/pwa-quality/references/discovery.md) and [reconcile the forecast](plugin/skills/pwa-quality/references/economics.md) |
