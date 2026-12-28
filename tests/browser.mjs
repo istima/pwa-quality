@@ -59,11 +59,43 @@ async function checkInstallGuide(ctx,url) {
   } finally { await tab.close(); }
 }
 
-// Call with the project's existing Chromium instance. Static resources are
-// the actual starter, served by an isolated loopback origin with no account.
+// Exercise the standalone calculator without a server, even under a Russian locale.
+async function checkCalculator(browser) {
+  const ctx=await browser.newContext({locale:'ru-RU',viewport:{width:360,height:800}});
+  try {
+    const page=await ctx.newPage();
+    await page.goto(new URL('../plugin/skills/pwa-quality/assets/calculator.html',import.meta.url).href);
+    const values=()=>page.locator('input').evaluateAll(inputs=>inputs.map(input=>input.value));
+    const body=()=>page.locator('body').innerText();
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    assert.doesNotMatch(await body(),/\p{Script=Cyrillic}/u);
+    assert.match(await page.locator('#out').innerText(),/8,125/);
+    await page.locator('#extraViews').fill('537');
+    await page.locator('#seo_lost').fill('');
+    await page.locator('#rates [name=base]').fill('50');
+    const edited=await values();
+    const initial=await body();
+    assert.match(initial,/Unknown/);
+    await page.getByRole('button',{name:'Русский'}).click();
+    assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+    assert.match(await page.locator('#out').innerText(),/Нет данных/);
+    assert.deepEqual(await values(),edited);
+    await page.getByRole('button',{name:'English'}).click();
+    assert.deepEqual(await values(),edited);
+    assert.equal(await body(),initial);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    console.log('PASS calculator, English default, optional translation and preserved edits');
+  } finally {await ctx.close()}
+}
+
+// The actual starter, served by an isolated loopback origin with no account.
 export default async function check(browser) {
+  await checkCalculator(browser);
   const asset = name => readFile(new URL('../plugin/skills/pwa-quality/assets/'+name,import.meta.url),'utf8');
   const worker=await asset('offline-worker.js'), page=await asset('offline.html'), controller=await asset('install.mjs');
+  const previousPage=await asset('offline.ru.html');
+  const previousWorker=worker.replace(/const CURRENT = PREFIX \+ '\d+';/, "const CURRENT = PREFIX + '1';");
+  assert.notEqual(worker,previousWorker);
   const guide=await readFile(new URL('../plugin/skills/pwa-quality/references/experience.md',import.meta.url),'utf8');
   const html=guide.match(/```html\n([\s\S]*?)\n```/)[1];
   const js=guide.match(/```js\n([\s\S]*?)\n```/)[1];
@@ -82,7 +114,7 @@ export default async function check(browser) {
     if (req.url==='/write') attemptedWrite=true;
     if (req.url==='/sw.js') {
       res.setHeader('Content-Type','text/javascript');
-      return res.end(worker.replace("PREFIX + '1'","PREFIX + '"+ release +"'"));
+      return res.end(release===1 ? previousWorker : worker);
     }
     if (req.url==='/install.mjs') {
       res.setHeader('Content-Type','text/javascript');return res.end(controller);
@@ -93,7 +125,7 @@ export default async function check(browser) {
     }
     if(req.url==='/offline.html'){
       res.setHeader('X-Offline-Page','public-v1');
-      return res.end(page);
+      return res.end(release===1 ? previousPage : page);
     }
     if(failure) res.writeHead(503);
     res.end('<html lang="en"><title>Read</title><main>Online</main></html>');
@@ -132,7 +164,7 @@ export default async function check(browser) {
     failure=true;
     assert.equal((await tab.goto(url+'/read/')).status(),503);
     failure=false;
-    for(const target of [2,1]){
+    for(const target of [2,1,2]){
       release=target;
       await tab.evaluate(async()=>{await (await navigator.serviceWorker.ready).update()});
       await tab.waitForFunction(async()=>!!(await navigator.serviceWorker.ready).waiting);
@@ -144,12 +176,15 @@ export default async function check(browser) {
         const keys=await caches.keys();
         return keys.length===2 && keys.includes('unrelated') && keys.includes('reading-example:offline:'+n);
       },target);
+      const cached=await tab.evaluate(async()=> (await caches.match('/offline.html')).text());
+      assert.equal(cached,target===1 ? previousPage : page);
       assert.equal(await tab.evaluate(()=>localStorage.draft),'unfinished');
     }
     unavailable=true;
     const response=await tab.goto(url+'/read/');
     assert(response.fromServiceWorker());
-    assert.equal(await tab.locator('h1').innerText(),'Страница не загрузилась');
+    assert.equal(await tab.locator('html').getAttribute('lang'),'en');
+    assert.equal(await tab.locator('h1').innerText(),'This page couldn’t load');
     assert(await tab.evaluate(async()=>{try{await fetch('/read/',{method:'POST',body:'test'}); return false;}catch{return true;}}));
     for(const path of ['/api/return','/login','/checkout','/read/?key=private']){
       const other=await ctx.newPage();
@@ -157,9 +192,9 @@ export default async function check(browser) {
       await other.close();
     }
     unavailable=false;
-    await tab.getByRole('link').click();
+    await tab.getByRole('link',{name:'Try again'}).click();
     await tab.getByText('Online').waitFor();
     assert.equal(tab.url(),url+'/read/');
-    console.log('PASS controller, live 503, v1 → v2 → v1, draft and foreign cache, offline, POST, exclusions, retry');
+    console.log('PASS controller, live 503, v1 → v2 → v1 → v2, localized cache, draft and foreign cache, offline, POST, exclusions, retry');
   } finally {await ctx.close(); server.close(); server.closeAllConnections();}
 }

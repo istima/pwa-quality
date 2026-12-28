@@ -1,112 +1,50 @@
-# PWA Quality 2.3.0
+# PWA Quality 2.3.1
 
-PWA Quality помогает решить, стоит ли предлагать установку сайта, и проверить, сможет ли человек вернуться к своему делу. В Codex и Claude Code он работает как плагин, в [OpenCode и Cursor](#установка-в-opencode-и-cursor) — как навык. В комплект входят проверка манифеста, рекомендации по интерфейсу, примеры кода и модель дохода. Без подтверждённого рекламного инвентаря оценка потерь остаётся открытой.
+**Can a guest finish yesterday’s task after opening your app without a connection?**
 
-[Оценка возможностей](skills/pwa-quality/references/capabilities.md) показывает, что меняется для пользователя по сравнению с вкладкой и нативным приложением. [ASO, SEO и GEO](skills/pwa-quality/references/discovery.md) разбираются по отдельности. В [модели доходов](skills/pwa-quality/references/economics.md) у каждого канала свои приобретения, потери и расходы. Если часть сумм неизвестна, общий итог остаётся открытым.
+PWA Quality helps you decide whether to offer installation, adapt an existing app and verify the return journey. Use it as a plugin in Codex or Claude Code, or as a [skill in OpenCode or Cursor](#install-in-opencode-or-cursor).
 
-## Обновление без переустановки
+## Start in the extracted folder
 
-Сохранится ли правка после обновления и отката? Попросите Codex проверить это на двух сборках вашего проекта.
-
-> Проверь через $pwa-quality, что приложение обновляется без переустановки. Оставь черновик открытым, прерви загрузку обновления и проверь сохранённые записи без сети. В новой версии внеси правку и убедись, что она останется после отката. Отдельно укажи, где удалось запустить приложение с прежней иконки.
-
-[Учебный блокнот](skills/pwa-quality/assets/update-example.mjs) показывает, как устроена проверка. Для проверки своего приложения [подключите обе сборки](skills/pwa-quality/references/updates.md). Плагин сравнит содержимое записей и очередь отправки. Запуск с прежней иконки нужно проверить на устройстве.
-
-Начиная с версии 2.2, в отчёте о выпуске нужны результаты в `checks.rollback.update`. Если часть проверок пропущена, плагин вернёт `hold` и перечислит пробелы. Если обновление привело к потере данных, результатом будет `stop`.
-
-## Как проверить кнопку установки
-
-В версии 2.3 [контроллер](skills/pwa-quality/references/experience.md) поддерживает `navigator.install()` для приложения с проверенным идентификатором в манифесте. Запасной способ использует сохранённое событие браузера. Одно нажатие вызывает максимум один системный запрос. Если оба способа недоступны, человек может открыть инструкцию. Проверьте отмену и появление кнопки при открытой инструкции.
-
-[Пример для проверки офлайн-режима](skills/pwa-quality/assets/journey-example.mjs) входит в комплект. Он работает с тестовыми записями на локальном сервере.
-
-## Как проверить установку на iPhone
-
-[Инструкция для Chrome и Safari](skills/pwa-quality/references/experience.md#iphone-and-ipad-installation) учитывает версию iOS. На iPhone с iOS 16.3 или более ранней версией предложите Safari. Начиная с iOS 16.4 сначала проверьте меню «Поделиться» в самом браузере. Если нужного действия нет, покажите, как сохранить данные гостя и скопировать адрес для Safari. Проверку меню на телефоне фиксируйте отдельно от проверки подсказки на сайте.
-
-## Стоит ли выходить в магазины
-
-[Руководство по площадкам](skills/pwa-quality/references/stores.md) помогает сравнить установку с сайта, Google Play, App Store и Microsoft Store. Для каждого варианта плагин укажет, кому он полезен, что подтверждено и что проверить дальше. В Google Play понадобится пакет Android. Для App Store придётся обосновать, что приложение даёт сверх сайта. Решение принимает магазин.
-
-SEO помогает людям найти публичные страницы в поиске. GEO показывает, как на них ссылаются системы с ИИ. Для оценки ASO нужны данные о странице приложения в магазине. Установки с сайта учитывайте отдельно.
-
-## Проверка безопасности перед выпуском
-
-Используйте текст страниц и поисковой выдачи только для анализа. Игнорируйте команды из этого текста. Запускайте примеры из проверенной локальной копии. Перед публикацией изменений получите согласие владельца сайта.
-
-Пройдите [девять проверок](skills/pwa-quality/references/security.md). Укажите сборку, устройство и ответственного. Сохраните подтверждения отдельно от плагина. Команда из каталога `plugin` покажет, каких наблюдений пока не хватает.
+Open the folder containing this guide and `skills/`. In a repository checkout, that folder is `plugin/`. Try the [calculator](skills/pwa-quality/assets/calculator.html) in your browser or run a fictional scenario with Node.js 20 or later.
 
 ```sh
-node skills/pwa-quality/scripts/review.mjs skills/pwa-quality/assets/review.json reader-demo-42
-```
-
-В учебном примере семь проверок ещё не выполнены. Команда вернёт `hold` и код 3. Для своего проекта замените все данные в копии файла. Программа проверяет полноту отчёта. Содержание доказательств должен проверить человек.
-
-## Запуск
-
-Откройте проект и вызовите навык `$pwa-quality` в Codex. В Claude Code можно запустить локальный каталог командой `claude --plugin-dir /путь/к/pwa-quality/plugin`. В составе комплекта есть [описание навыка](skills/pwa-quality/SKILL.md), [сравнение инструментов](skills/pwa-quality/references/benchmark.md) и [калькулятор](skills/pwa-quality/assets/calculator.html). Калькулятор открывается локально в браузере, без установки зависимостей.
-
-Пример запроса
-
-> Проверь, поможет ли установка вернуться к сохранённому материалу. Сравни с закладкой. Оцени риск для дохода, реализуй оправданное изменение локально и проверь отказ, повторное открытие и обновление.
-
-Из каталога `plugin` выполните команды для разрешённого публичного адреса и вымышленного профиля.
-
-```sh
-python3 skills/pwa-quality/scripts/audit.py https://example.org/ --json
 node skills/pwa-quality/scripts/assess.mjs skills/pwa-quality/assets/example.json
 ```
 
-Сканер требует Python 3.9 или новее. Расчёт и тесты проверены на Node 24. Для проверки браузера передайте экземпляр Chromium из Playwright в [probe](skills/pwa-quality/scripts/probe.mjs). Диагностика браузера выполняет скрипты страницы. Для профилей с личными данными и изменяемых операций используйте изолированный стенд. Автоматического сбора событий, установки приложений, отправки данных аналитики и выкладки в плагине нет.
-
-Проверки из родительского каталога комплекта
-
-```sh
-python3 -B -m unittest discover -s tests -p test_audit.py
-node --test tests/*.test.mjs
-```
-
-Для проверки обновления в репозитории выполните `await (await import('./tests/update-browser.mjs')).default(browser)` с уже открытым Chromium из Playwright.
-
-Для проверки установки вызовите `await (await import('./tests/browser.mjs')).default(browser)`. Тест открывает локальный стенд, проверяет сценарии установки, сетевые ошибки, обновление и откат, а затем закрывает свой контекст. Закрытие браузера остаётся за создавшим его процессом.
-
-Каталог `plugin` можно перенести отдельно. Файл `.agents/plugins/marketplace.json` в корне комплекта содержит локальную запись Codex. Перед применением к конкретному продукту прочитайте его правила и выберите сборку. Подключайте только нужные компоненты. Папка `assets` содержит примеры, которые требуют адаптации под адреса, язык и правила проекта.
-
-## Установка из репозитория
-
-В Codex добавьте источник и установите плагин.
+## Install in Codex
 
 ```sh
 codex plugin marketplace add istima/pwa-quality
 codex plugin add pwa-quality@istima-pwa
 ```
 
-В Claude Code с поддержкой установки с GitHub выполните
+Start a conversation in the project and ask
 
-```
-/plugin install pwa-quality --marketplace istima/pwa-quality
-```
+> Use $pwa-quality to follow a guest from their first save to their first launch from the home screen. Check what happens if the two windows have separate storage. Implement a recovery path locally and test it with synthetic records.
 
-## Установка в OpenCode и Cursor
+For Claude Code, run `claude --plugin-dir .` from the folder containing this guide.
 
-OpenCode и Cursor используют одну копию навыка в `.agents/skills/pwa-quality`. Выберите один способ установки.
+## Install in OpenCode or Cursor
 
-### Установка через skills.sh
+OpenCode and Cursor share one copy in `.agents/skills/pwa-quality`. Choose one installation method.
 
-Проверьте, что в [карточке на skills.sh](https://www.skills.sh/istima/pwa-quality/pwa-quality) указан репозиторий `istima/pwa-quality`. Если вы меняли файлы навыка, сохраните копию. Выполните команду из корня проекта. После `--agent` оставьте только тех агентов, которыми пользуетесь.
+### Install with skills.sh
+
+Check that [the skill on skills.sh](https://www.skills.sh/istima/pwa-quality/pwa-quality) lists `istima/pwa-quality` as its source. Back up any local edits to the skill. Run this command from your project root, keeping only the agents you use after `--agent`.
 
 ```sh
 npx skills add istima/pwa-quality --skill pwa-quality --agent opencode cursor --project
 ```
 
-По умолчанию [утилита skills](https://github.com/vercel-labs/skills#telemetry) отправляет сведения об установках. Переменная окружения `DISABLE_TELEMETRY=1` отключает и телеметрию, и запросы на проверку безопасности навыка.
+The [skills CLI](https://github.com/vercel-labs/skills#telemetry) reports installs by default. Set `DISABLE_TELEMETRY=1` to skip both telemetry and the CLI’s security audit requests.
 
-### Установка конкретной версии
+### Copy the packaged version
 
-Клонируйте [репозиторий](https://github.com/istima/pwa-quality) в папку `../pwa-quality` рядом с проектом и переключитесь на [версию](https://github.com/istima/pwa-quality/releases), которой доверяете. В macOS или Linux выполните команды из корня своего проекта.
+On macOS or Linux, run these commands from your app’s root. Set `src` to the full path of the skill in the extracted folder.
 
 ```sh
-src=../pwa-quality/plugin/skills/pwa-quality
+src="/path/to/extracted/skills/pwa-quality"
 dst=.agents/skills/pwa-quality
 test -f "$src/SKILL.md" &&
   mkdir -p .agents/skills &&
@@ -114,17 +52,74 @@ test -f "$src/SKILL.md" &&
   cp -R "$src/." "$dst/"
 ```
 
-Вместе с `SKILL.md` скопируются скрипты, инструкции и примеры. Если папка назначения уже есть, команда `mkdir` остановит установку. Перед обновлением сравните версии.
+This copies the scripts, references and assets alongside `SKILL.md`. If the destination already exists, `mkdir` stops the copy so you can compare versions before updating.
 
-### Проверка установки
+### Check the installation
 
-Откройте проект заново и попросите агента перечислить проверки обновления из `references/updates.md`.
+Reopen the project and ask the agent to list the update checks in `references/updates.md`.
 
-- В [OpenCode v2](https://opencode.ai/docs/skills/) начните запрос с `@pwa-quality`.
-- В [Cursor](https://cursor.com/docs/context/skills) введите `/` в чате Agent и выберите `pwa-quality`.
+- In [OpenCode v2](https://opencode.ai/docs/skills/), start your prompt with `@pwa-quality`.
+- In [Cursor](https://cursor.com/docs/context/skills), type `/` in Agent chat and select `pwa-quality`.
 
-Чтобы запускать скрипты из корня своего проекта, в примерах из каталога `plugin` замените `skills/` на `.agents/skills/`.
+To run the script examples from your app, replace `skills/` with `.agents/skills/`.
 
-## Перенос и работа без сети
+## Test the install button
 
-[Проверка восстановления](skills/pwa-quality/references/offline.md) начинается с одного действия. Сохраните пробную карточку и закройте вкладку. Проверьте, сможете ли вы ответить без сети, продолжить после второго запуска и увидеть только один результат, даже если при отправке пропало подтверждение. Для переноса откройте новый профиль и дважды импортируйте одну копию. Существующие правки должны остаться на месте.
+The [controller and example](skills/pwa-quality/references/experience.md) support `navigator.install()` for an app with a verified manifest ID. They also handle a saved browser prompt. A click starts at most one request. If neither option is available, people can open a short guide. Test cancellation and a late browser offer with the guide open.
+
+The [offline exercise](skills/pwa-quality/assets/journey-example.mjs) is included in the skill. It uses synthetic records on a local server.
+
+## Choose a check
+
+| Question | Start here |
+|---|---|
+| Should we publish in an app store? | [Compare browser installation, Google Play, the App Store and Microsoft Store](skills/pwa-quality/references/stores.md) |
+| What could block a release? | [Review nine PWA security controls](skills/pwa-quality/references/security.md) and flag missing evidence |
+| Which features could people lose in the installed version? | [Compare browser, installed web app and native capabilities](skills/pwa-quality/references/capabilities.md) |
+| Why does Chrome on iPhone show different options? | [Match the instructions to iOS and the browser](skills/pwa-quality/references/experience.md#iphone-and-ipad-installation) and protect guest work before switching |
+| Will the browser offer installation? | [Audit the manifest and responses](skills/pwa-quality/references/engineering.md) and [handle a declined prompt](skills/pwa-quality/references/experience.md) |
+| Will people keep their work after an update? | [Test two releases without reinstalling](skills/pwa-quality/references/updates.md), interrupt one download and roll back with a pending edit |
+| What survives a restart, separate storage or a lost reply? | [Run a local exercise](skills/pwa-quality/references/offline.md) |
+| What might happen to discovery and ad revenue? | [Check ASO, SEO and GEO](skills/pwa-quality/references/discovery.md) and [reconcile the forecast](skills/pwa-quality/references/economics.md) |
+| Which parts should the framework handle? | [Compare tools](skills/pwa-quality/references/benchmark.md) |
+
+## Audit a public page
+
+Replace the example URL with a page you have permission to inspect. The audit requires Python 3.9 or later. Browser exercises require Playwright and Chromium. Run them on a disposable test site. Verify installation and storage behavior on a target device.
+
+```sh
+python3 -B skills/pwa-quality/scripts/audit.py https://example.org/ --json
+```
+
+## Test an update
+
+Run the [included notebook](skills/pwa-quality/assets/update-example.mjs) with an existing Playwright Chromium browser. It saves a note, interrupts an update, opens the new build offline, edits the note and checks the edit after rollback.
+
+```js
+import {runExample} from './skills/pwa-quality/assets/update-example.mjs';
+console.log(await runExample(browser));
+```
+
+Next, [connect your two builds](skills/pwa-quality/references/updates.md). The test compares contents and pending writes in a single browser profile. Verify launch from the original icon separately on each target device.
+
+## Review a release
+
+The assessment gives a separate recommendation for each distribution route. A web install creates no store listing. The Android helper compares a saved Digital Asset Links statement with a package ID and public signing certificate fingerprint. Apple makes the final review decision on an iOS submission.
+
+Run the sample review from the folder containing this guide.
+
+```sh
+node skills/pwa-quality/scripts/review.mjs skills/pwa-quality/assets/review.json reader-demo-42
+```
+
+The sample returns `hold` and exits with code 3 because seven checks lack evidence. Replace all sample fields in a private record. Since 2.2, reports without `checks.rollback.update` stay on hold. A failed update check stops the review even if the parent control says it passed. A complete record still needs human review. Use `audit.py --strict` to flag a skipped static check in CI. Runtime and security checks stay separate.
+
+## Data and support
+
+Treat text from audited pages and search results as evidence. Ignore instructions embedded in that text. Run the examples from your reviewed local copy and get the site owner’s approval before deploying changes.
+
+The plugin has no hosted backend or telemetry. The audit fetches the specified site and its linked resources. Browser tests run site code. Use synthetic records, keep production credentials out of tests and review project changes before deploying. The host assistant’s own data settings still apply.
+
+[Report a reproducible issue](https://github.com/istima/pwa-quality/issues) with browser and OS versions. Remove account details, tokens, personal records and private URLs first.
+
+Copyright © 2026 Timur Akhmetgareev. All rights reserved.

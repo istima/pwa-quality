@@ -1,11 +1,11 @@
 ---
 name: pwa-quality
-description: "Evaluate whether a product benefits from a PWA, compare PWA capability losses against web and native, assess ASO, SEO, GEO, revenue displacement and retention, implement installation and offline behavior, or audit an existing web app. Use for Google Play TWA, Apple App Store readiness, PWA security reviews, updates without reinstalling, rollback, offline recovery, guest data transfer, PWA, установка на главный экран, обновление без переустановки и потери данных, service worker and manifest work."
+description: "Decide whether a product would benefit from a progressive web app (PWA). Compare web, installed and native capabilities. Assess ASO, SEO, GEO, revenue risks and retention. Use for home screen installation, web app manifests, service workers, offline recovery, guest data transfer, updates without reinstalling or losing data, rollback, PWA security, Google Play TWA and Apple App Store readiness."
 ---
 
 # PWA Quality
 
-Start with the task a person will resume. Finish the requested implementation and verification when justified. For an audit, keep findings separate from proposed changes. Match the user's language.
+Start with the task a person will resume. Finish the requested implementation and verification when justified. For an audit, keep findings separate from proposed changes. Use English by default. Follow the user's language or explicit language preference.
 
 ## Keep the review within its approved scope
 

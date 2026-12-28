@@ -1,6 +1,6 @@
 {
   "name": "pwa-quality",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Assess PWA fit, stores and revenue risk. Test updates without reinstalling, rollback, offline work and guest transfers. Review security and discovery.",
   "author": {
     "name": "Timur Akhmetgareev",
@@ -37,13 +37,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Test two releases in one browser profile. Check saved records, drafts and pending writes after interruption, offline restart and rollback. Reviews now flag missing evidence for launch from the original icon.",
-        "translations": {
-          "ru": {
-            "subtitle": "Установка PWA и выпуск",
-            "description": "Помогает оценить пользу установки, выход в магазины и риски для дохода. Проверяет, сохраняются ли записи при обновлении, работе без сети, откате и переносе данных гостя. Показывает, что осталось проверить на устройстве и каких подтверждений безопасности не хватает."
-          }
-        }
+        "release_notes": "The setup guide, suggested prompt, calculator and offline page now open in English. Switch calculator languages without losing your inputs. Run the examples directly from the extracted ZIP."
       }
     }
   }

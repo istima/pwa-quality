@@ -1,5 +1,5 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PWA · Возврат к делу</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-ru="PWA Quality · Калькулятор">PWA Quality · Calculator</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#182f35;font:16px/1.55 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
 main{max-width:1120px;padding:30px 40px 88px;margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:18px}
@@ -8,7 +8,8 @@ h1,h2,.value{font-family:Georgia,serif;font-weight:400;letter-spacing:-.037em;li
 h1{font-size:clamp(40px,5.4vw,68px);margin:40px 0 16px;max-width:920px}h2{font-size:clamp(29px,3.6vw,42px);margin:0 0 18px}
 h3{font-size:18px;margin:0 0 6px}p{margin:0 0 15px}a{color:#006353;text-underline-offset:4px}a:hover{color:#914214}
 :focus-visible{outline:3px solid #b44a11;outline-offset:4px}small,.small{color:#516367;font-size:14px}
-.intro{max-width:770px;font-size:19px;line-height:1.5;margin-bottom:30px}.tooldate{color:#526366;font-weight:450}
+.intro{max-width:770px;font-size:19px;line-height:1.5;margin-bottom:30px}
+#language{display:flex;gap:4px}#language button{font-size:13px;line-height:1.2;padding:9px 11px}
 .eyebrow{font-weight:700;text-transform:uppercase;letter-spacing:.115em;color:#496466;font-size:12px}
 details{border-top:1px solid #bfcac6}details:last-of-type{border-bottom:1px solid #bfcac6}
 summary{display:grid;align-items:center;gap:14px;grid-template-columns:32px 1fr 2fr 1.55fr 22px;list-style:none;cursor:pointer;padding:21px 2px}
@@ -46,11 +47,39 @@ thead{background:#e6efeb}th:first-child{min-width:110px}
 #loss{margin-top:34px;border-top:1px solid #bfcac6;padding-top:30px}
 #loss output{display:block;border-left:3px solid #006353;margin:18px 0;padding-left:15px;max-width:70ch}
 @media(max-width:680px){.media{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.channels{gap:7px}.media a{font-size:13px}.content{padding-left:0}.matrix{font-size:13px}td,th{padding:6px 4px}}
-</style><main><header><span>PWA Quality &nbsp; / &nbsp; 2.0</span><span class="tooldate">27 декабря 2026</span></header><section id="model"><p class="eyebrow">Учебный пример · 28 дней · USD</p><h1>Окупится ли установка?</h1>
-<p class="caption">Пример для сайта с рекламой. Подставьте свои цифры, чтобы узнать, сколько новых просмотров покроют потери и расходы. RPM — доход с тысячи просмотров. Здесь RPM приложения учитывает только просмотры, где возможна реклама.</p>
-<div class="buttons"><button type="button" data-n="0">Пессимистичный</button><button type="button" data-n="1">Базовый</button><button type="button" data-n="2">Оптимистичный</button></div>
-<div class="grid"><form class="form-grid" onsubmit="return false"><label>Просмотры с сайта в PWA<input required step="any" type="number" name="movedViews" id="movedViews" min="0" ></label><label>Новые просмотры в PWA<input required step="any" type="number" name="extraViews" id="extraViews" min="0" ></label><label>Доля доступных для рекламы, %<input required step="any" type="number" name="eligibleShare" id="eligibleShare" min="0" max="100"></label><label>RPM сайта, $<input required step="any" type="number" name="webPageRPM" id="webPageRPM" min="0" ></label><label>RPM PWA, $<input required step="any" type="number" name="appPageRPM" id="appPageRPM" min="0" ></label><label>Затраты за 28 дней, $<input required step="any" type="number" name="cost" id="cost" min="0" ></label><label>Изменение прочей маржи, $<input required step="any" type="number" name="otherMarginDelta" id="otherMarginDelta" ></label><div class="channels"><h3>Что меняется в каждом канале, $</h3><p class="small">ASO — магазины приложений. SEO — обычный поиск. GEO — ответы ИИ. Распределите дополнительную маржу и затраты между каналами один раз. Не включайте их в поля выше. Если сумма неизвестна, очистите поле. При подтверждённом отсутствии эффекта введите 0.</p><label>ASO · Прирост<input id="aso_gained" name="aso_gained" min="0" step="any" type="number"></label><label>ASO · Потери<input id="aso_lost" name="aso_lost" min="0" step="any" type="number"></label><label>ASO · Затраты<input id="aso_cost" name="aso_cost" min="0" step="any" type="number"></label><label>SEO · Прирост<input id="seo_gained" name="seo_gained" min="0" step="any" type="number"></label><label>SEO · Потери<input id="seo_lost" name="seo_lost" min="0" step="any" type="number"></label><label>SEO · Затраты<input id="seo_cost" name="seo_cost" min="0" step="any" type="number"></label><label>GEO · Прирост<input id="geo_gained" name="geo_gained" min="0" step="any" type="number"></label><label>GEO · Потери<input id="geo_lost" name="geo_lost" min="0" step="any" type="number"></label><label>GEO · Затраты<input id="geo_cost" name="geo_cost" min="0" step="any" type="number"></label></div></form><div id="out" role="status" aria-live="polite"></div></div>
-<p class="small" style="margin-top:16px">Если RPM PWA уже учитывает все просмотры, включая офлайн, укажите 100%. Порог показывает общее число новых просмотров сверх перенесённых с сайта. Данные остаются в этом окне.</p></section>
+</style><main>
+<header><span>PWA Quality</span>
+<div id="language" role="group" aria-label="Language">
+<button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+<button type="button" data-lang="ru" lang="ru" aria-label="Русский" aria-pressed="false">RU</button>
+</div></header>
+<section id="model"><p class="eyebrow" data-ru="Учебный пример · 28 дней · USD">Example · 28 days · USD</p><h1 data-ru="Окупится ли установка?">Will your PWA break even?</h1>
+<p class="caption" data-ru="Пример для сайта с рекламой. Подставьте свои цифры, чтобы узнать, сколько новых просмотров покроют потери и расходы. RPM — доход с тысячи просмотров. Здесь RPM приложения учитывает только просмотры, где возможна реклама.">This example is for a site that runs ads. Enter your figures to see how many new page views would cover costs and lost revenue. RPM is revenue per 1,000 page views. Here, PWA RPM counts only views that can show ads.</p>
+<div class="buttons">
+<button type="button" data-n="0" data-ru="Пессимистичный">Downside</button>
+<button type="button" data-n="1" data-ru="Базовый">Base case</button>
+<button type="button" data-n="2" data-ru="Оптимистичный">Upside</button>
+</div>
+<div class="grid"><form class="form-grid" onsubmit="return false">
+<label data-ru="Просмотры с сайта в PWA">Views moved from site to PWA<input required step="any" type="number" name="movedViews" id="movedViews" min="0" ></label>
+<label data-ru="Новые просмотры в PWA">New PWA views<input required step="any" type="number" name="extraViews" id="extraViews" min="0" ></label>
+<label data-ru="Доля доступных для рекламы, %">Views eligible for ads, %<input required step="any" type="number" name="eligibleShare" id="eligibleShare" min="0" max="100"></label>
+<label data-ru="RPM сайта, $">Site RPM, $<input required step="any" type="number" name="webPageRPM" id="webPageRPM" min="0" ></label>
+<label data-ru="RPM PWA, $">PWA RPM, $<input required step="any" type="number" name="appPageRPM" id="appPageRPM" min="0" ></label>
+<label data-ru="Затраты за 28 дней, $">Costs over 28 days, $<input required step="any" type="number" name="cost" id="cost" min="0" ></label>
+<label data-ru="Изменение прочей маржи, $">Other changes in margin, $<input required step="any" type="number" name="otherMarginDelta" id="otherMarginDelta" ></label>
+<div class="channels"><h3 data-ru="Что меняется в каждом канале, $">Additional effects by channel, $</h3><p class="small" data-ru="ASO — магазины приложений. SEO — обычный поиск. GEO — ответы ИИ. Распределите дополнительную маржу и затраты между каналами один раз. Не включайте их в поля выше. Если сумма неизвестна, очистите поле. При подтверждённом отсутствии эффекта введите 0.">ASO covers app stores, SEO covers organic search and GEO covers AI answers. Assign each gain, loss or cost to one channel. Exclude amounts already counted above. Leave unknown amounts blank. Enter 0 only if you know the effect is zero.</p>
+<label data-ru="ASO · Прирост">ASO · Gain<input id="aso_gained" name="aso_gained" min="0" step="any" type="number"></label>
+<label data-ru="ASO · Потери">ASO · Loss<input id="aso_lost" name="aso_lost" min="0" step="any" type="number"></label>
+<label data-ru="ASO · Затраты">ASO · Cost<input id="aso_cost" name="aso_cost" min="0" step="any" type="number"></label>
+<label data-ru="SEO · Прирост">SEO · Gain<input id="seo_gained" name="seo_gained" min="0" step="any" type="number"></label>
+<label data-ru="SEO · Потери">SEO · Loss<input id="seo_lost" name="seo_lost" min="0" step="any" type="number"></label>
+<label data-ru="SEO · Затраты">SEO · Cost<input id="seo_cost" name="seo_cost" min="0" step="any" type="number"></label>
+<label data-ru="GEO · Прирост">GEO · Gain<input id="geo_gained" name="geo_gained" min="0" step="any" type="number"></label>
+<label data-ru="GEO · Потери">GEO · Loss<input id="geo_lost" name="geo_lost" min="0" step="any" type="number"></label>
+<label data-ru="GEO · Затраты">GEO · Cost<input id="geo_cost" name="geo_cost" min="0" step="any" type="number"></label>
+</div></form><div id="out" role="status" aria-live="polite"></div></div>
+<p class="small" style="margin-top:16px" data-ru="Если RPM PWA уже учитывает все просмотры, включая офлайн, укажите 100%. Порог показывает общее число новых просмотров сверх перенесённых с сайта. Данные остаются в этом окне.">If your PWA RPM includes all views, even offline views, set the share eligible for ads to 100%. The break-even point counts all new views beyond those moved from the site. Your figures stay in this tab.</p></section>
 <script>function number(value, key, max = Infinity, min = 0) {
   if (!Number.isFinite(value) || value < min || value > max) throw new Error('Invalid ' + key);
   return value;
@@ -138,9 +167,25 @@ function loss({opportunities,baselineRate,installedRate}) {
 
 const scenarios=[{"basis": "Downside", "movedViews": 10000, "extraViews": 500, "eligibleShare": 0.6, "webPageRPM": 5, "appPageRPM": 3, "cost": 8, "otherMarginDelta": 0, "channels": {"aso": {"gained": 0, "lost": 0, "cost": 0}, "seo": {"gained": 0, "lost": 8, "cost": 1}, "geo": {"gained": 0, "lost": 2, "cost": 0}}}, {"basis": "Middle", "movedViews": 10000, "extraViews": 2000, "eligibleShare": 0.8, "webPageRPM": 5, "appPageRPM": 4, "cost": 8, "otherMarginDelta": 0, "channels": {"aso": {"gained": 0, "lost": 0, "cost": 0}, "seo": {"gained": 0, "lost": 2, "cost": 1}, "geo": {"gained": 3, "lost": 0, "cost": 0}}}, {"basis": "Upside", "movedViews": 10000, "extraViews": 4000, "eligibleShare": 0.95, "webPageRPM": 5, "appPageRPM": 5, "cost": 8, "otherMarginDelta": 0, "channels": {"aso": {"gained": 0, "lost": 0, "cost": 0}, "seo": {"gained": 4, "lost": 0, "cost": 1}, "geo": {"gained": 2, "lost": 0, "cost": 0}}}];
 const form=document.querySelector('#model form'), buttons=[...document.querySelectorAll('[data-n]')], out=document.querySelector('#out');
-const cash=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'USD'}).format(n);
+let locale='en-US';
+const label=(en,ru)=>locale==='ru-RU'?ru:en;
+const cash=n=>n===null?label('Unknown','Нет данных'):n.toLocaleString(locale,{style:'currency',currency:'USD'});
+function breakEven(total,needed){
+ if(total===null)return label('Complete all three channels to see the total and the break-even point.','Общий итог и порог неизвестны. Заполните все три канала, чтобы их рассчитать.');
+ if(needed===null)return label('At this rate, new views cannot cover the shortfall.','При такой доходности новые просмотры не покроют потери.');
+ if(needed===0)return label('You break even without any new views.','Затраты уже покрыты без новых просмотров.');
+ const count='<b>'+needed.toLocaleString(locale)+'</b>';
+ const plural=new Intl.PluralRules(locale).select(needed);
+ const noun=plural==='one'?'новый просмотр':plural==='few'?'новых просмотра':'новых просмотров';
+ return label('You need '+count+(plural==='one'?' new view':' new views')+' over 28 days to break even.',
+   'Порог окупаемости за 28 дней — '+count+' '+noun+'.');
+}
 function update(){
- if(!form.checkValidity()){out.textContent='Проверьте суммы и заполните основные поля. Доля с рекламой должна быть от 0 до 100%.';return;}
+ if(!form.checkValidity()){
+   out.textContent=label('Check the amounts and fill in the main fields. The share eligible for ads must be between 0% and 100%.',
+     'Проверьте суммы и заполните основные поля. Доля с рекламой должна быть от 0 до 100%.');
+   return;
+ }
  const data=Object.fromEntries([...form.elements].map(e=>[e.name,e.valueAsNumber]));
  data.eligibleShare/=100;
  data.channels={};
@@ -149,31 +194,63 @@ function update(){
    data.channels[k]=Object.values(row).every(Number.isFinite)?row:null;
  }
  let r;
- try{r=scenario(data)}catch{out.textContent='Проверьте диапазон значений.';return;}
- const line=(t,x)=>'<div class="row"><span>'+t+'</span><b>'+(x===null?'Нет данных':cash(x))+'</b></div>';
- const needed=r.breakEvenTotalViews;
- const plural=new Intl.PluralRules('ru-RU').select(needed);
- const noun=plural==='one'?'новый просмотр':plural==='few'?'новых просмотра':'новых просмотров';
- const message=r.totalDelta===null?'Общий итог и порог неизвестны. Заполните все три канала, чтобы их рассчитать.':needed===null?'При такой доходности новые просмотры не покроют потери.':needed===0?'Затраты уже покрыты без новых просмотров.':'Порог окупаемости за 28 дней — <b>'+needed.toLocaleString('ru-RU')+'</b> '+noun+'.';
- out.innerHTML='<span class="small">Изменение маржи за 28 дней</span><span class="value">'+(r.totalDelta===null?'Нет данных':cash(r.totalDelta))+'</span>'+line('Доход, ушедший с сайта',-r.displaced||0)+line('Доход с прежних просмотров',r.recovered)+line('Доход с новых просмотров',r.newRevenue)+line('Итого по рекламе',r.adDelta)+line('Прочая маржа',data.otherMarginDelta)+line('Затраты',-data.cost||0)+line('Без трёх каналов',r.netDelta)+Object.entries(r.channelDelta).map(([k,v])=>line(k.toUpperCase(),v)).join('')+'<p>'+message+'</p>';
+ try{r=scenario(data)}catch{out.textContent=label('Check the range of your values.','Проверьте диапазон значений.');return;}
+ const line=(t,x)=>'<div class="row"><span>'+t+'</span><b>'+cash(x)+'</b></div>';
+ out.innerHTML='<span class="small">'+label('Change in margin over 28 days','Изменение маржи за 28 дней')+'</span>'+
+   '<span class="value">'+cash(r.totalDelta)+'</span>'+
+   line(label('Revenue lost on the site','Доход, ушедший с сайта'),-r.displaced||0)+
+   line(label('Revenue from moved views','Доход с прежних просмотров'),r.recovered)+
+   line(label('Revenue from new views','Доход с новых просмотров'),r.newRevenue)+
+   line(label('Net change in ad revenue','Итого по рекламе'),r.adDelta)+
+   line(label('Other margin changes','Прочая маржа'),data.otherMarginDelta)+
+   line(label('Costs','Затраты'),-data.cost||0)+
+   line(label('Subtotal before channel effects','Без трёх каналов'),r.netDelta)+
+   Object.entries(r.channelDelta).map(([k,v])=>line(k.toUpperCase(),v)).join('')+
+   '<p>'+breakEven(r.totalDelta,r.breakEvenTotalViews)+'</p>';
 }
 function mark(n){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))}
 buttons.forEach((b,i)=>b.onclick=()=>{for(const e of form.elements){const [k,f]=e.name.split('_');e.value=f?scenarios[i].channels[k][f]:scenarios[i][e.name]*(e.name==='eligibleShare'?100:1);}mark(i);update()});
 form.oninput=()=>{mark(-1);update()};buttons[1].click();
 </script>
-<section id="loss"><p class="eyebrow">Учебный пример · один сценарий</p><h1>Сколько действий можно потерять?</h1>
-<p class="caption">Сравните установку с вкладкой или с нативным приложением по одной задаче, за один срок и у сопоставимых пользователей. Повторите расчёт отдельно для каждой альтернативы. Результаты нельзя складывать.</p>
-<form class="channels" id="rates" onsubmit="return false"><label>Попытки<input type="number" required min="0" step="1" value="200" name="attempts"></label><label>Успех раньше, %<input type="number" required min="0" max="100" step="any" value="90" name="base"></label><label>Успех в PWA, %<input type="number" required min="0" max="100" step="any" value="75" name="app"></label></form>
-<output id="lost" aria-live="polite"></output><p class="small">Потеря важной функции может остановить выпуск независимо от средней доли. Если вы уже отразили потерянную продажу в модели выше, второй раз её учитывать нельзя.</p></section>
+<section id="loss"><p class="eyebrow" data-ru="Учебный пример · один сценарий">Example · One task</p><h1 data-ru="Сколько действий можно потерять?">How many tasks will people complete?</h1>
+<p class="caption" data-ru="Сравните установку с вкладкой или с нативным приложением по одной задаче, за один срок и у сопоставимых пользователей. Повторите расчёт отдельно для каждой альтернативы. Результаты нельзя складывать.">Compare your installed PWA with a browser tab or a native app. Use the same task, the same time period and similar audiences. Compare each alternative separately to avoid double counting.</p>
+<form class="channels" id="rates" onsubmit="return false">
+<label data-ru="Попытки">Attempts<input type="number" required min="0" step="1" value="200" name="attempts"></label>
+<label data-ru="Успех раньше, %">Baseline success, %<input type="number" required min="0" max="100" step="any" value="90" name="base"></label>
+<label data-ru="Успех в PWA, %">PWA success, %<input type="number" required min="0" max="100" step="any" value="75" name="app"></label>
+</form>
+<output id="lost" aria-live="polite"></output><p class="small" data-ru="Потеря важной функции может остановить выпуск независимо от средней доли. Если вы уже отразили потерянную продажу в модели выше, второй раз её учитывать нельзя.">Losing one essential feature can block a release even when the average success rate stays high. Count each lost sale only once in your forecast.</p></section>
 <script>
 const rates=document.querySelector('#rates'),lost=document.querySelector('#lost');
-const amount=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2});
+const amount=n=>n.toLocaleString(locale,{maximumFractionDigits:2});
 rates.oninput=()=>{
  try{
- if(!rates.checkValidity())throw Error();
- const [a,b,c]=[...rates.elements].map(e=>e.valueAsNumber);
- const r=loss({opportunities:a,baselineRate:b/100,installedRate:c/100});
- lost.textContent='Ожидаемое число завершённых действий меняется с '+amount(r.baseline)+' до '+amount(r.installed)+'. '+(r.lost?'Возможные потери — '+amount(r.lost)+' ('+amount(100*r.relativeLoss)+'%).':r.gained?'Возможный прирост — '+amount(r.gained)+'.':'Разницы нет.')+(r.relativeLoss===null?' При нулевой базе доля потерь не определена.':'');
- }catch{lost.textContent='Укажите целое число попыток и обе доли от 0 до 100%.'}
-};rates.oninput();
+   if(!rates.checkValidity())throw Error();
+   const [a,b,c]=[...rates.elements].map(e=>e.valueAsNumber);
+   const r=loss({opportunities:a,baselineRate:b/100,installedRate:c/100});
+   const change=amount(r.baseline)+label(' to ',' до ')+amount(r.installed);
+   const difference=r.lost?label('Potential loss of ','Возможные потери — ')+amount(r.lost)+' ('+amount(100*r.relativeLoss)+'%).'
+     :r.gained?label('Potential gain of ','Возможный прирост — ')+amount(r.gained)+'.':label('No change.','Разницы нет.');
+   lost.textContent=label('Expected task completions go from ','Ожидаемое число завершённых действий меняется с ')+change+'. '+difference+
+     (r.relativeLoss===null?label(' Relative loss is undefined when the baseline is zero.',' При нулевой базе доля потерь не определена.'):'');
+ }catch{lost.textContent=label('Enter a whole number of attempts and two rates between 0% and 100%.','Укажите целое число попыток и обе доли от 0 до 100%.')}
+};
+rates.oninput();
+
+// Translate only the leading text node so inputs keep their values and event handlers.
+const language=document.querySelector('#language');
+const choices=language.querySelectorAll('[data-lang]');
+const translations=Array.from(document.querySelectorAll('[data-ru]'),el=>({
+  node:el.firstChild, en:el.firstChild.data, ru:el.dataset.ru
+}));
+for(const choice of choices)choice.onclick=()=>{
+ const lang=choice.dataset.lang;
+ locale=lang==='ru'?'ru-RU':'en-US';
+ document.documentElement.lang=lang;
+ language.setAttribute('aria-label',label('Language','Язык'));
+ for(const button of choices)button.setAttribute('aria-pressed',String(button===choice));
+ for(const text of translations)text.node.data=text[lang];
+ update();
+ rates.oninput();
+};
 </script></main></html>

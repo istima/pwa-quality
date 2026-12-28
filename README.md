@@ -2,7 +2,7 @@
 
 **Can a guest finish yesterday’s task after opening your app without a connection?**
 
-PWA Quality helps you decide whether to offer installation, adapt an existing app and verify the return journey. Use it as a plugin in Codex or Claude Code, or as a [skill in OpenCode or Cursor](#install-in-opencode-or-cursor). [Русское руководство](plugin/README.md)
+PWA Quality helps you decide whether to offer installation, adapt an existing app and verify the return journey. Use it as a plugin in Codex or Claude Code, or as a [skill in OpenCode or Cursor](#install-in-opencode-or-cursor).
 
 ## Install in Codex
 
@@ -57,7 +57,7 @@ To run the script examples from your app, replace `plugin/skills/` with `.agents
 
 ## Test the install button
 
-In 2.3, the [controller and example](plugin/skills/pwa-quality/references/experience.md) support `navigator.install()` for an app with a verified manifest ID. They also handle a saved browser prompt. A click starts at most one request. If neither option is available, people can open a short guide. Test cancellation and a late browser offer with the guide open.
+The [controller and example](plugin/skills/pwa-quality/references/experience.md) support `navigator.install()` for an app with a verified manifest ID. They also handle a saved browser prompt. A click starts at most one request. If neither option is available, people can open a short guide. Test cancellation and a late browser offer with the guide open.
 
 The [offline exercise](plugin/skills/pwa-quality/assets/journey-example.mjs) is included in the skill. It uses synthetic records on a local server.
 
@@ -84,7 +84,7 @@ node plugin/skills/pwa-quality/scripts/assess.mjs plugin/skills/pwa-quality/asse
 python3 -B plugin/skills/pwa-quality/scripts/audit.py https://example.org/ --json
 ```
 
-The scripts use Node.js 20+ and Python 3.9+. The [interactive calculator](plugin/skills/pwa-quality/assets/calculator.html) runs locally and uses Russian labels. The browser exercises additionally require Playwright and Chromium. Use a disposable test site. Browser emulation cannot confirm an OS install or device storage behavior.
+The scripts use Node.js 20+ and Python 3.9+. The [interactive calculator](plugin/skills/pwa-quality/assets/calculator.html) runs offline. Switch languages without losing your inputs. The browser exercises additionally require Playwright and Chromium. Use a disposable test site. Browser emulation cannot confirm an OS install or device storage behavior.
 
 ## Test an update
 

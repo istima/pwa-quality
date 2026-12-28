@@ -1,7 +1,7 @@
 // Optional standalone fallback for a public, dedicated root origin.
 // Adapt the namespace and explicit PUBLIC_ROUTES before use. No runtime writes.
 const PREFIX = 'reading-example:offline:';
-const CURRENT = PREFIX + '1';
+const CURRENT = PREFIX + '2';
 const FILE = '/offline.html';
 const PUBLIC_ROUTES = new Set(['/', '/read/']);
 self.addEventListener('install', event => {

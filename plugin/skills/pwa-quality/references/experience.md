@@ -88,7 +88,7 @@ Call `iosInstallHelp(navigator)` from the [controller module](../assets/install.
 | `browser-share` | From [iOS 16.4](https://webkit.org/blog/13878/), third-party browsers can expose the Home Screen action. Try the browser's Share control if present. | Provide the same Safari fallback. An unknown version is not a guarantee. |
 | `external-browser` | Open a normal browser before following its instructions. | Make a safe URL available without requiring an “Open in Safari” action. |
 
-Use `showWebAppSwitchHint` only for an optional “Open as Web App” hint on [iOS 26 and later](https://webkit.org/blog/17333/). On iPhone X with iOS 16 there is no such switch. The product manifest and actual launch determine the experience. Compare [Apple's Russian labels](https://support.apple.com/ru-ru/guide/iphone/iphea86e5236/ios) with [Chrome's Russian help](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DiOS&hl=ru). The user may see «На экран „Домой“» or «Добавить на главный экран».
+Use `showWebAppSwitchHint` only for an optional “Open as Web App” hint on [iOS 26 and later](https://webkit.org/blog/17333/). On iPhone X with iOS 16 there is no such switch. The product manifest and actual launch determine the experience. Check the action names on a device in the target language. Safari and Chrome may use different labels.
 
 **Before switching browsers**, offer [guest recovery](offline.md) above the instructions. Explain how to save unsynced work and whether a new sign-in is needed. Copy only on an explicit tap, using the approved public origin and an allowlisted localized path. Supply a selectable copy if writing to the clipboard fails. Never transfer a private path, callback code or account identifier.
 
