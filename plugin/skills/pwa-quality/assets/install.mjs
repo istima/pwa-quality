@@ -1,24 +1,25 @@
 // Create once, early in the document, before rendering an installation entry.
 // Host owns translations, policy, eligibility, cooldown, help dialog and focus.
+// Supply manifestId only after verifying the linked manifest's explicit id.
 // No persistence, telemetry, service worker registration or automatic prompts.
-export function createInstallController(win = window) {
+export function createInstallController(win = window, {manifestId} = {}) {
   const mode = win.matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
-  let pending, busy = false, installedSignal = false, disposed = false;
+  let pending, busy = false, finished = false, disposed = false;
+  let webInstall = supportsWebInstall(win, manifestId);
   const listeners = new Set();
   const standalone = () => mode.matches || win.navigator.standalone === true;
   function state() {
-    if (disposed || !win.isSecureContext || standalone() || installedSignal) return 'hidden';
-    return busy ? 'busy' : pending ? 'native' : 'help';
+    if (disposed || !win.isSecureContext || standalone() || finished) return 'hidden';
+    return busy ? 'busy' : webInstall || pending ? 'native' : 'help';
   }
   function notify() { for (const fn of listeners) fn(state()); }
   function offer(event) {
-    if (!win.isSecureContext || standalone() || typeof event.prompt !== 'function') return;
+    if (state() === 'hidden' || (win.top && win.top !== win) || typeof event.prompt !== 'function') return;
     event.preventDefault();
     pending = event;
-    installedSignal = false;
     notify();
   }
-  function installed() { pending = null; installedSignal = true; notify(); }
+  function installed() { pending = null; finished = true; notify(); }
   function changed() { if (standalone()) pending = null; notify(); }
   win.addEventListener('beforeinstallprompt', offer);
   win.addEventListener('appinstalled', installed);
@@ -33,15 +34,37 @@ export function createInstallController(win = window) {
     // Call synchronously on the user's click. A second click cannot reuse the event.
     async request() {
       if (state() !== 'native') return state();
-      const event = pending;
-      pending = null;
       busy = true;
       try {
+        if (webInstall) {
+          // No URL arguments. The browser checks the current document's manifest.
+          const result = win.navigator.install();
+          if (typeof result?.then !== 'function') {
+            webInstall = false;
+            return 'unknown';
+          }
+          notify();
+          await result;
+          pending = null;
+          finished = true;
+          return 'installed-or-opened';
+        }
+        const event = pending;
+        pending = null;
         const result = event.prompt();
         notify();
         const choice = (await result) ?? (await event.userChoice);
-        return ['accepted','dismissed'].includes(choice?.outcome) ? choice.outcome : 'unknown';
-      } catch {
+        // Acceptance ends this offer but does not confirm installation.
+        if (choice?.outcome === 'accepted') {
+          finished = true;
+          pending = null;
+          return 'accepted';
+        }
+        return choice?.outcome === 'dismissed' ? 'dismissed' : 'unknown';
+      } catch (error) {
+        if (error?.name === 'AbortError') return 'aborted';
+        // Preserve any captured offer for a fresh gesture. Never invoke both APIs.
+        webInstall = false;
         return 'error';
       } finally { busy = false; notify(); }
     },
@@ -55,6 +78,18 @@ export function createInstallController(win = window) {
       listeners.clear();
     }
   };
+}
+
+function supportsWebInstall(win, id) {
+  if (!win.isSecureContext || win.top !== win || typeof win.navigator.install !== 'function' ||
+      typeof id !== 'string' || !id.trim()) return false;
+  try {
+    const url = new URL(id, win.location.origin);
+    return ['https:', 'http:'].includes(url.protocol) && url.origin === win.location.origin &&
+      !url.username && !url.password;
+  } catch {
+    return false;
+  }
 }
 
 // Content hints only. Run after the controller selects manual help. Host apps

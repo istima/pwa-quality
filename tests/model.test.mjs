@@ -59,7 +59,7 @@ test('One native action at a time. Acceptance and appinstalled differ',async()=>
   const first=control.request();
   assert.equal(count,1); assert.equal(await control.request(),'busy');
   resolve({outcome:'accepted'}); assert.equal(await first,'accepted');
-  assert.equal(control.state(),'help');
+  assert.equal(control.state(),'hidden');
   w.dispatchEvent(new Event('appinstalled'));assert.equal(control.state(),'hidden');
   assert.equal(count,1);
 });

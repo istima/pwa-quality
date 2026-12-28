@@ -5,8 +5,16 @@ export async function probe(browser, entry, {offline = false, width = 390} = {})
   if (start.username || start.password || start.search || start.hash ||
       !(start.protocol === 'https:' || (start.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(start.hostname))))
     throw new Error('Use a clean public HTTPS URL or a loopback test page');
-  const ctx = await browser.newContext({viewport:{width, height:844}, serviceWorkers:'allow'});
+  const ctx = await browser.newContext({viewport:{width, height:844}, serviceWorkers:'allow', acceptDownloads:false});
   try {
+    // Guard page-driven navigations. Worker traffic and redirects still require network isolation.
+    await ctx.route('**/*', route => {
+      const request = route.request();
+      if (request.method() !== 'GET') return route.abort();
+      if (request.isNavigationRequest() && new URL(request.url()).origin !== start.origin)
+        return route.abort();
+      return route.continue();
+    });
     const page = await ctx.newPage();
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Page.enable');
@@ -29,7 +37,8 @@ export async function probe(browser, entry, {offline = false, width = 390} = {})
     });
     const details = await page.evaluate(async () => ({
       secure: isSecureContext, standalone: matchMedia('(display-mode: standalone)').matches,
-      trustedPromptObserved: window.__pwaTrustedPrompt,
+      webInstallAvailable: window.top === window && isSecureContext && typeof navigator.install === 'function',
+      trustedPromptObserved: window.__pwaTrustedPrompt === true,
       controlled: !!navigator.serviceWorker?.controller,
       registrations: 'serviceWorker' in navigator ? (await navigator.serviceWorker.getRegistrations()).length : null,
       cacheCount: 'caches' in self ? (await caches.keys()).length : null,

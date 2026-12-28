@@ -1,6 +1,6 @@
 {
   "name": "pwa-quality",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Assess PWA fit, stores and revenue risk. Test updates without reinstalling, rollback, offline work and guest transfers. Review security and discovery.",
   "author": {
     "name": "Timur Akhmetgareev",

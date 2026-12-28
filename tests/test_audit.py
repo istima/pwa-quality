@@ -86,6 +86,16 @@ class AuditTests(unittest.TestCase):
         self.server.routes["/public/manifest.json"] = (
             200, "application/manifest+json", json.dumps(self.manifest).encode())
 
+    def test_external_text_stays_out_of_agent_reports(self):
+        marker = "untrusted-example-442"
+        self.manifest.update(name=marker, description=marker, short_name=marker)
+        self.publish()
+        code, mime, html = self.server.routes["/app/"]
+        self.server.routes["/app/"] = (code, mime, html + marker.encode())
+        self.server.extra_headers["/app/"] = {"Content-Security-Policy": marker}
+        self.scan()
+        self.assertNotIn(marker, json.dumps(self.result))
+
     def scan(self):
         self.result = Audit().run(self.url)
         return {c["name"]: c["status"] for c in self.result["checks"]}

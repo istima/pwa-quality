@@ -4,45 +4,73 @@
 
 **Interaction.** Give one concrete benefit and an honest offline limit. Make the primary action say exactly what happens. “Add to Home Screen” can trigger an actual system dialog. “How to add an icon” opens instructions. Show no invented progress or success. A contextual hint has a visible dismissal and a product-defined cooldown. A reasonable pilot starts with one exposure after value and a full return cycle after dismissal. Do not repeat prompts automatically. Do not require notifications to use the app. Ask about notifications only after a person explicitly enables a relevant reminder. Keep sensitive names and details off shared screens and notifications.
 
-**Implement.** Subscribe early at document scope. Use the [controller](../assets/install.mjs) once per page, outside remounting components. It consumes a captured browser event before awaiting the result. Use native prompt interception only if you provide a reachable installation action. Do not suppress browser UI on a control arm unless the experiment explicitly tests that change. The host owns translations, consent, eligibility, dismissal and placement.
+**Give the browser the first click.** Show **Install** when the site can request a system dialog. Otherwise offer **How to add an icon** as a secondary text action in settings. Keep instructions closed until the person asks. If a prompt becomes available while help is open, close help and focus Install. A dismissal, failed request or unknown result must never open another dialog.
+
+Use the [controller](../assets/install.mjs) once per document, outside components that remount. Set it up early, before the browser offers installation. Only intercept an offer if the person can reach the button. Preserve browser behavior in the control group of an experiment.
+
+| Available route | What to do |
+|---|---|
+| Secure top-level page with `navigator.install` and a verified manifest ID | Call `navigator.install()` directly in the click handler. A resolved promise means the browser installed **or opened** the app. Never count it as a confirmed new installation. |
+| Captured `beforeinstallprompt` | Use the event once. Report acceptance or dismissal separately from a later `appinstalled` signal. |
+| Neither mechanism | Keep help optional. For Android and desktop, verify menu labels and mention bookmarks if installation is unavailable. On [iPhone and iPad](#iphone-and-ipad-installation), adapt the steps to the browser. In an embedded view offer a clean link to a full browser. |
+| Standalone, minimal UI or title bar overlay | Hide installation controls. Test the app’s actual display mode. Media playback can also trigger fullscreen. |
+| Old or removed installation | Recheck on the next page load. A stale storage flag cannot establish whether the app is installed. |
+
+## Wire up the controls
+
+This example uses the [reader manifest](engineering.md#launch-contract). Verify that the document links to the intended manifest and that it explicitly declares a stable, same-origin `id`. Pass that value as `manifestId`. This setting enables the current-page API on supported browsers. The controller never downloads a manifest or forwards a URL to `install()`. If the ID is unverified, omit the option. The captured event still works.
+
+Use the project’s secondary text style for the help button. Replace the sample desktop steps with device-specific instructions and a recovery path for unsaved work. Keep the dialog’s close action and a persistent focus target.
+
+```html
+<button id="install" type="button" hidden>Install</button>
+<button id="how" type="button" class="secondary" aria-haspopup="dialog" hidden>How to add an icon</button>
+<p id="result" role="status"></p>
+<a id="continue" href="/reader/saved/">Continue reading</a>
+<dialog id="help" aria-labelledby="title">
+  <h2 id="title">Add an icon</h2>
+  <p>Save your work first. Look for Install in the browser menu. If it’s missing, bookmark the page.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+```
 
 ```js
 import {createInstallController} from './install.mjs';
-const app = createInstallController();
+const app = createInstallController(window, {manifestId: '/reader/'});
 const button = document.querySelector('#install');
-const help = document.querySelector('#help'); // <dialog> with labelled close button
-const next = document.querySelector('#continue'); // persistent focusable action
+const how = document.querySelector('#how');
+const help = document.querySelector('#help');
+const next = document.querySelector('#continue');
+const status = document.querySelector('#result');
+
 const unsubscribe = app.subscribe(mode => {
-  if (mode === 'hidden') {
-    if (help.open) help.close();
-    if (document.activeElement === button) next.focus();
-  }
-  button.hidden = mode === 'hidden';
+  const active = mode === 'hidden' ? next : mode === 'help' ? how : button;
+  const closing = help.open && active !== how;
+  const restore = closing || [button, how].includes(document.activeElement);
+  if (closing) help.close();
+  active.hidden = false;
+  if (restore && document.activeElement !== active) active.focus();
+  button.hidden = active !== button;
+  how.hidden = active !== how;
   button.setAttribute('aria-disabled', String(mode === 'busy'));
-  button.textContent = mode === 'help' ? 'How to add an icon' : 'Add to Home Screen';
 });
-button.onclick = async () => {
-  const result = await app.request();
-  if (app.state() === 'hidden') return;
-  if (result === 'help' || result === 'error' || result === 'unknown') help.showModal();
-  // Dismissal ends the interaction. No second dialog after acceptance.
+how.onclick = () => {
+  if (app.state() === 'help' && !help.open) help.showModal();
 };
-help.addEventListener('close', () => (button.hidden ? next : button).focus());
-// On final teardown remove handlers, unsubscribe() and app.dispose().
+button.onclick = async () => {
+  if (app.state() !== 'native') return;
+  status.textContent = '';
+  const result = await app.request();
+  if (result === 'installed-or-opened') status.textContent = 'App installed or opened.';
+  if (result === 'accepted') status.textContent = 'Installation requested.';
+  if (result === 'error' || result === 'unknown') status.textContent = 'Could not confirm installation.';
+};
+// On teardown remove both handlers, call unsubscribe() and app.dispose().
 ```
 
-Use a native button initially hidden, a labelled dialog with an explicit close action, Escape and focus restoration. If a dialog closes because the trigger disappeared, focus a stable next action. For a passive help link prefer inline details. Status messages must be readable by assistive technology. Check target sizes, keyboard order, 200% text, reduced motion, high contrast, landscape, narrow text and overflow. [WAI dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
+Keep the label stable while the browser decides. A second request returns `busy`. On `AbortError` the controller returns `aborted` and leaves Web Install available for another click. After other Web Install errors it offers the saved prompt, if any, on the **next** click. Test both APIs together, each alone, no support, late offers, menu installation, keyboard focus, Escape and rapid taps. Check target sizes, 200% text, reduced motion, high contrast, landscape and narrow screens.
 
-| Situation | Action |
-|---|---|
-| Event available | Call prompt in the original user gesture. Never reuse the event. Separate accepted, dismissed, error and subsequent appinstalled signal |
-| Event absent or in embedded viewer | Keep the site working. Offer optional platform help and a clean canonical URL. Never copy auth, campaign, archive or checkout tokens |
-| iPhone or iPad | Follow the [browser-specific instructions](#iphone-and-ipad-installation). Verify the Share menu, language, hidden actions and iPad desktop mode |
-| Android or desktop without prompt | Mention the browser menu if it provides installation or a shortcut. Verify exact device labels. Offer a bookmark as fallback |
-| Standalone, minimal UI or title bar overlay | Hide redundant installation UI. Test the actual display mode declared by the app. Fullscreen alone can also mean ordinary media playback |
-| Old app, removed app or storage restriction | Recompute capabilities. Do not permanently suppress help solely on a stale local flag |
-
-Chrome's [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/pwa/install-web-app) covers evolving installation APIs. Treat `navigator.install()` and `<install>` as optional experiments only with explicit project support, feature detection, a tested fallback and current device verification. An API may open an existing app. Avoid inferring a fresh installation. [MDN prompt guidance](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Trigger_install_prompt) · [Promoting installation](https://web.dev/articles/promote-install)
+[Chrome installation guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/pwa/install-web-app) · [MDN prompt guidance](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Trigger_install_prompt) · [WAI dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 
 Android's appinstalled event can precede completion of the WebAPK. Observe successful standalone return separately. On iOS, do not assume IndexedDB or localStorage transfers with cookies. Test a first launch, recovery path and independent consent in the installed context before promising continuity. [Launch detection](https://web.dev/learn/pwa/detection) · [WebKit storage behavior](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/) · [Apple instructions](https://support.apple.com/guide/iphone/iphea86e5236/ios)
 
