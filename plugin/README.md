@@ -1,6 +1,6 @@
 # PWA Quality 2.2.0
 
-Локальный плагин для Codex и Claude Code помогает решить, стоит ли предлагать установку сайта, и проверить, сможет ли человек вернуться к своему делу. Он сочетает проверку манифеста, рекомендации по интерфейсу, примеры кода и модель дохода. Без подтверждённого рекламного инвентаря оценка потерь остаётся открытой.
+PWA Quality помогает решить, стоит ли предлагать установку сайта, и проверить, сможет ли человек вернуться к своему делу. В Codex и Claude Code он работает как плагин, в [OpenCode и Cursor](#установка-в-opencode-и-cursor) — как навык. В комплект входят проверка манифеста, рекомендации по интерфейсу, примеры кода и модель дохода. Без подтверждённого рекламного инвентаря оценка потерь остаётся открытой.
 
 [Оценка возможностей](skills/pwa-quality/references/capabilities.md) показывает, что меняется для пользователя по сравнению с вкладкой и нативным приложением. [ASO, SEO и GEO](skills/pwa-quality/references/discovery.md) разбираются по отдельности. В [модели доходов](skills/pwa-quality/references/economics.md) у каждого канала свои приобретения, потери и расходы. Если часть сумм неизвестна, общий итог остаётся открытым.
 
@@ -78,6 +78,28 @@ codex plugin add pwa-quality@istima-pwa
 ```
 /plugin install pwa-quality --marketplace istima/pwa-quality
 ```
+
+## Установка в OpenCode и Cursor
+
+Для OpenCode и Cursor достаточно одной копии навыка. Клонируйте [репозиторий](https://github.com/istima/pwa-quality) в папку `../pwa-quality` рядом с проектом и переключитесь на [версию](https://github.com/istima/pwa-quality/releases), которой доверяете. В macOS или Linux выполните команды из корня своего проекта.
+
+```sh
+src=../pwa-quality/plugin/skills/pwa-quality
+dst=.agents/skills/pwa-quality
+test -f "$src/SKILL.md" &&
+  mkdir -p .agents/skills &&
+  mkdir "$dst" &&
+  cp -R "$src/." "$dst/"
+```
+
+Вместе с `SKILL.md` скопируются скрипты, инструкции и примеры. Если папка назначения уже есть, команда `mkdir` остановит установку. Перед обновлением сравните версии.
+
+Откройте проект заново и попросите агента перечислить проверки обновления из `references/updates.md`.
+
+- В [OpenCode v2](https://opencode.ai/docs/skills/) начните запрос с `@pwa-quality`.
+- В [Cursor](https://cursor.com/docs/context/skills) введите `/` в чате Agent и выберите `pwa-quality`.
+
+Чтобы запускать скрипты из корня своего проекта, в примерах из каталога `plugin` замените `skills/` на `.agents/skills/`.
 
 ## Перенос и работа без сети
 

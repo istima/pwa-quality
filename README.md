@@ -2,7 +2,7 @@
 
 **Can a guest finish yesterday’s task after opening your app without a connection?**
 
-PWA Quality is a plugin for Codex and Claude Code. It helps you decide whether to offer installation, adapt an existing app and verify the return journey. [Русское руководство](plugin/README.md)
+PWA Quality helps you decide whether to offer installation, adapt an existing app and verify the return journey. Use it as a plugin in Codex or Claude Code, or as a [skill in OpenCode or Cursor](#install-in-opencode-or-cursor). [Русское руководство](plugin/README.md)
 
 ## Install in Codex
 
@@ -16,6 +16,28 @@ Start a conversation in the project and ask
 > Use $pwa-quality to follow a guest from their first save to their first launch from the home screen. Check what happens if the two windows have separate storage. Implement a recovery path locally and test it with synthetic records.
 
 For Claude Code, clone this repository and run `claude --plugin-dir ./plugin` from its root.
+
+## Install in OpenCode or Cursor
+
+OpenCode and Cursor can share one copy of the skill. Clone this repository next to your app as `../pwa-quality` and check out a [release](https://github.com/istima/pwa-quality/releases) you trust. On macOS or Linux, run these commands from your app’s root.
+
+```sh
+src=../pwa-quality/plugin/skills/pwa-quality
+dst=.agents/skills/pwa-quality
+test -f "$src/SKILL.md" &&
+  mkdir -p .agents/skills &&
+  mkdir "$dst" &&
+  cp -R "$src/." "$dst/"
+```
+
+This copies the scripts, references and assets alongside `SKILL.md`. If the destination already exists, `mkdir` stops the copy so you can compare versions before updating.
+
+Reopen the project and ask the agent to list the update checks in `references/updates.md`.
+
+- In [OpenCode v2](https://opencode.ai/docs/skills/), start your prompt with `@pwa-quality`.
+- In [Cursor](https://cursor.com/docs/context/skills), type `/` in Agent chat and select `pwa-quality`.
+
+To run the script examples from your app, replace `plugin/skills/` with `.agents/skills/`.
 
 ## Choose a check
 
