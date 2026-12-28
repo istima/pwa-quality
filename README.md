@@ -19,7 +19,21 @@ For Claude Code, clone this repository and run `claude --plugin-dir ./plugin` fr
 
 ## Install in OpenCode or Cursor
 
-OpenCode and Cursor can share one copy of the skill. Clone this repository next to your app as `../pwa-quality` and check out a [release](https://github.com/istima/pwa-quality/releases) you trust. On macOS or Linux, run these commands from your app’s root.
+OpenCode and Cursor share one copy in `.agents/skills/pwa-quality`. Choose one installation method.
+
+### Install with skills.sh
+
+Run this command from your project root. If you use only one agent, keep just its name after `--agent`. Back up any local edits to the skill first.
+
+```sh
+npx skills add istima/pwa-quality --skill pwa-quality --agent opencode cursor --project
+```
+
+The [skills CLI](https://github.com/vercel-labs/skills#telemetry) reports installs by default. Set `DISABLE_TELEMETRY=1` to skip both telemetry and the CLI’s security audit requests.
+
+### Copy a specific release
+
+Clone this repository next to your app as `../pwa-quality` and check out a [release](https://github.com/istima/pwa-quality/releases) you trust. On macOS or Linux, run these commands from your app’s root.
 
 ```sh
 src=../pwa-quality/plugin/skills/pwa-quality
@@ -31,6 +45,8 @@ test -f "$src/SKILL.md" &&
 ```
 
 This copies the scripts, references and assets alongside `SKILL.md`. If the destination already exists, `mkdir` stops the copy so you can compare versions before updating.
+
+### Check the installation
 
 Reopen the project and ask the agent to list the update checks in `references/updates.md`.
 

@@ -81,7 +81,21 @@ codex plugin add pwa-quality@istima-pwa
 
 ## Установка в OpenCode и Cursor
 
-Для OpenCode и Cursor достаточно одной копии навыка. Клонируйте [репозиторий](https://github.com/istima/pwa-quality) в папку `../pwa-quality` рядом с проектом и переключитесь на [версию](https://github.com/istima/pwa-quality/releases), которой доверяете. В macOS или Linux выполните команды из корня своего проекта.
+OpenCode и Cursor используют одну копию навыка в `.agents/skills/pwa-quality`. Выберите один способ установки.
+
+### Установка через skills.sh
+
+Выполните команду из корня проекта. Если пользуетесь одним агентом, оставьте после `--agent` только его название. Если вы меняли файлы навыка, сначала сохраните копию.
+
+```sh
+npx skills add istima/pwa-quality --skill pwa-quality --agent opencode cursor --project
+```
+
+По умолчанию [утилита skills](https://github.com/vercel-labs/skills#telemetry) отправляет сведения об установках. Переменная окружения `DISABLE_TELEMETRY=1` отключает и телеметрию, и запросы на проверку безопасности навыка.
+
+### Установка конкретной версии
+
+Клонируйте [репозиторий](https://github.com/istima/pwa-quality) в папку `../pwa-quality` рядом с проектом и переключитесь на [версию](https://github.com/istima/pwa-quality/releases), которой доверяете. В macOS или Linux выполните команды из корня своего проекта.
 
 ```sh
 src=../pwa-quality/plugin/skills/pwa-quality
@@ -93,6 +107,8 @@ test -f "$src/SKILL.md" &&
 ```
 
 Вместе с `SKILL.md` скопируются скрипты, инструкции и примеры. Если папка назначения уже есть, команда `mkdir` остановит установку. Перед обновлением сравните версии.
+
+### Проверка установки
 
 Откройте проект заново и попросите агента перечислить проверки обновления из `references/updates.md`.
 
